@@ -8,9 +8,10 @@ type DropdownProps = {
         label: string;
         href: string;
     }[];
+    onNavigate?: () => void;
 };
 
-export default function Dropdown({ items }: DropdownProps) {
+export default function Dropdown({ items, onNavigate }: DropdownProps) {
     return (
         <div className={styles.dropdown}>
 
@@ -20,6 +21,7 @@ export default function Dropdown({ items }: DropdownProps) {
                     key={item.label}
                     href={item.href}
                     className={styles.dropdownItem}
+                    onClick={onNavigate}
                 >
                     {item.label}
                 </Link>

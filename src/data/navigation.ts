@@ -45,22 +45,6 @@ export const navigation = [
     label: "Support",
     dropdown: [
       {
-        label: "Shipping",
-        href: "/shipping",
-      },
-      {
-        label: "Returns & Exchanges",
-        href: "/returns",
-      },
-      {
-        label: "Warranty",
-        href: "/warranty",
-      },
-      {
-        label: "FAQ",
-        href: "/faq",
-      },
-      {
         label: "Contact",
         href: "/contact",
       },

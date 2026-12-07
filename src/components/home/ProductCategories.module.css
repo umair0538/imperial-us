@@ -83,6 +83,10 @@
         aspect-ratio: 1 / 1;
     }
 
+    .image {
+        object-fit: contain;
+    }
+
     .categoryTitle {
         font-size: 12px;
         letter-spacing: 0.3px;

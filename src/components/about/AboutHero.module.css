@@ -7,10 +7,12 @@
 
     background-image:
         linear-gradient(
-            rgba(0,0,0,.45),
-            rgba(0,0,0,.75)
+            90deg,
+            rgba(8,8,8,.22) 0%,
+            rgba(8,8,8,.56) 52%,
+            rgba(8,8,8,.84) 100%
         ),
-        url("/images/about-hero.jpg");
+        url("/images/collections/signature/banner.png");
 
     background-size: cover;
     background-position: center;
@@ -23,18 +25,18 @@
     position: absolute;
     inset: 0;
 
-    background:
-        radial-gradient(
-            circle at center,
-            rgba(200,162,71,.08),
-            transparent 60%
-        );
+    background: linear-gradient(
+        180deg,
+        rgba(8,8,8,.04) 20%,
+        rgba(8,8,8,.2) 100%
+    );
 }
 
 .content {
     position: relative;
     z-index: 2;
-    max-width: 720px;
+    max-width: 660px;
+    margin-left: auto;
 }
 
 .eyebrow {
@@ -45,24 +47,25 @@
 }
 
 .content h1 {
-    margin: 28px 0;
+    margin: 24px 0;
 
     font-family: var(--font-heading);
-    font-size: clamp(4rem, 8vw, 7rem);
-    line-height: .95;
+    font-size: 5rem;
+    line-height: 1;
     font-weight: 500;
 
-    color: var(--text-primary);
+    color: var(--white);
+    letter-spacing: 0;
 }
 
 .content p {
     max-width: 520px;
 
-    color: var(--text-secondary);
+    color: rgba(248,248,248,.9);
 
-    font-size: 1.2rem;
+    font-size: 1.1rem;
 
-    line-height: 1.9;
+    line-height: 1.8;
 }
 
 .scroll {
@@ -73,7 +76,7 @@
 
     transform: translateX(-50%);
 
-    color: var(--text-secondary);
+    color: rgba(248,248,248,.78);
 
     letter-spacing: 3px;
 
@@ -105,12 +108,25 @@ transform:translate(-50%,-5px);
 .hero{
 
 background-attachment:scroll;
+background-image:
+    linear-gradient(
+        rgba(8,8,8,.58),
+        rgba(8,8,8,.68)
+    ),
+    url("/images/collections/signature/banner.png");
+background-position:center;
+
+}
+
+.content{
+
+margin-left:0;
 
 }
 
 .content h1{
 
-font-size:clamp(3rem,12vw,5rem);
+font-size:3.2rem;
 
 }
 

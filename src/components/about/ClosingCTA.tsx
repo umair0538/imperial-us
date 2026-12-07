@@ -17,20 +17,19 @@ export default function ClosingCTA() {
           transition={{ duration: 0.8 }}
         >
           <span className={styles.eyebrow}>
-            Your Journey Starts Here
+            For Those Who Stand Apart
           </span>
 
           <h2>
-            Live Like
+            Make Your
             <br />
-            A King.
+            Mark.
           </h2>
 
           <p>
-            Time isn't something you spend.
-            It's something you invest.
-            Every second is an opportunity to grow,
-            to achieve, and to leave a legacy.
+            Choose your own direction. Question what is expected. Refuse to
+            settle for ordinary. Imperial US is for those who make every choice
+            their own.
           </p>
 
           <div className={styles.actions}>

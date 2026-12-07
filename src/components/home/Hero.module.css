@@ -28,6 +28,19 @@ object-fit:cover;
 
 }
 
+@media (max-width: 768px) {
+    .hero {
+        height: auto;
+        min-height: 0;
+    }
+
+    .video {
+        position: relative;
+        display: block;
+        height: auto;
+    }
+}
+
 .overlay{
 
 position:absolute;

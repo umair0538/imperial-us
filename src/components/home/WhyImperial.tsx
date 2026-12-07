@@ -1,5 +1,4 @@
 import styles from "./WhyImperial.module.css";
-import Image from "next/image";
 import SectionTitle from "../ui/SectionTitle";
 
 const items = [
@@ -16,11 +15,6 @@ const items = [
     title: "FREE DELIVERY",
     text: "Fast and secure nationwide shipping across Pakistan.",
     image: "/images/why-imperial/delivery.png"
-  },
-  {
-    title: "SECURE CHECKOUT",
-    text: "Protected payments with a smooth and trusted shopping experience.",
-    image: "/images/why-imperial/checkout.png"
   }
 ];
 

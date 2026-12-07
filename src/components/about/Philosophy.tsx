@@ -19,18 +19,18 @@ export default function Philosophy() {
           </span>
 
           <blockquote>
-            "Success is built one decision,
+            Question the expected,
             <br />
-            one day,
+            stand apart with purpose,
             <br />
-            and one moment at a time."
+            and never settle for ordinary.
           </blockquote>
 
           <p>
-            At Imperial US, every second represents an opportunity to
-            move forward. Our accessories are designed to remind you that
-            greatness isn't achieved overnight—it's earned through
-            discipline, consistency, and the pursuit of excellence.
+            Imperial US is a considered rebellion against the predictable.
+            Our accessories are for those who express their individuality,
+            trust their own direction, and set a higher standard for what
+            they choose.
           </p>
         </motion.div>
       </div>

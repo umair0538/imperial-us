@@ -20,14 +20,14 @@ export default function AboutHero() {
           </span>
 
           <h1>
-            Time Is More
+            Made To
             <br />
-            Than A Measure.
+            Stand Apart.
           </h1>
 
           <p>
-            Every Imperial US timepiece is created for gentlemen who
-            value ambition, discipline, and timeless style.
+            Imperial US creates distinctive accessories for those who question
+            the expected, choose their own direction, and never settle for ordinary.
           </p>
         </motion.div>
       </div>

@@ -21,12 +21,16 @@
 .image{
     display:flex;
     justify-content:center;
+    height:350px;
+    overflow:hidden;
 }
 
 .image img{
     width:100%;
     max-width:600px;
-    height:auto;
+    height:100%;
+    object-fit:cover;
+    object-position:center;
     transition:.4s;
 }
 
@@ -52,8 +56,7 @@
 .content p{
     color:var(--text-secondary);
     line-height:1.9;
-    margin-bottom:35px;
-    max-width:500px;
+    margin:0 0 35px;
     font-size: 0.9rem;
 }
 
@@ -95,9 +98,12 @@
     text-align:center;
 }
 
-.content p{
-    margin-left:auto;
-    margin-right:auto;
+}
+
+@media(max-width:768px){
+
+.image{
+    height:200px;
 }
 
 }

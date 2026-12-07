@@ -21,19 +21,19 @@ const standards = [
     icon: <FaClock />,
     title: "Precision",
     description:
-      "Reliable movements deliver dependable performance every day."
+      "Considered design and dependable function make everyday essentials feel intentional."
   },
   {
     icon: <FaShieldAlt />,
     title: "Quality",
     description:
-      "Every watch is carefully inspected to ensure it meets the Imperial US standard."
+      "A consistent standard of materials, finish, and function runs through every piece."
   },
   {
     icon: <FaCrown />,
     title: "Confidence",
     description:
-      "Designed for gentlemen who lead with ambition, purpose, and timeless style."
+      "For people who choose their own direction and stand apart with purpose."
   }
 ];
 
@@ -60,8 +60,8 @@ export default function Standards() {
           </h2>
 
           <p>
-            Every Imperial US timepiece is built upon four principles that
-            define our commitment to timeless elegance and uncompromising quality.
+            Every Imperial US piece is guided by four principles that define
+            our standards for distinctive design and lasting quality.
           </p>
         </motion.div>
 

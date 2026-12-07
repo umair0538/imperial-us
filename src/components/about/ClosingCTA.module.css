@@ -2,25 +2,9 @@
     position:relative;
     overflow:hidden;
 
-    background:#0a0a0a;
+    background:var(--emerald);
 
-    padding:180px 0;
-}
-
-.section::before{
-
-    content:"";
-
-    position:absolute;
-
-    inset:0;
-
-    background:
-        radial-gradient(
-            circle at center,
-            rgba(200,162,71,.08),
-            transparent 65%
-        );
+    padding:120px 0;
 }
 
 .content{
@@ -40,7 +24,7 @@
 
     display:inline-block;
 
-    color:var(--gold);
+    color:var(--white);
 
     text-transform:uppercase;
 
@@ -48,22 +32,23 @@
 
     font-size:.85rem;
 
-    margin-bottom:25px;
+    margin-bottom:24px;
 }
 
 .content h2{
 
     font-family:var(--font-heading);
 
-    font-size:clamp(3.5rem,7vw,6rem);
+    font-size:4.5rem;
 
     line-height:1;
 
-    color:var(--text-primary);
+    color:var(--white);
 
     font-weight:500;
 
     margin-bottom:35px;
+    letter-spacing:0;
 }
 
 .content p{
@@ -72,11 +57,11 @@
 
     margin:0 auto;
 
-    color:var(--text-secondary);
+    color:rgba(248,248,248,.9);
 
-    font-size:1.15rem;
+    font-size:1.05rem;
 
-    line-height:2;
+    line-height:1.85;
 }
 
 .actions{
@@ -115,9 +100,9 @@
 
 .primaryButton:hover{
 
-    transform:translateY(-4px);
+    transform:translateY(-2px);
 
-    box-shadow:0 15px 35px rgba(200,162,71,.25);
+    background:var(--gold-light);
 }
 
 .secondaryButton{
@@ -130,9 +115,9 @@
 
     padding:16px 38px;
 
-    border:1px solid var(--gold);
+    border:1px solid rgba(248,248,248,.72);
 
-    color:var(--gold);
+    color:var(--white);
 
     text-decoration:none;
 
@@ -141,22 +126,22 @@
 
 .secondaryButton:hover{
 
-    background:var(--gold);
+    background:var(--white);
 
-    color:#111;
+    color:var(--emerald);
 }
 
 @media(max-width:768px){
 
 .section{
 
-padding:120px 0;
+padding:88px 0;
 
 }
 
 .content h2{
 
-font-size:3.5rem;
+font-size:3rem;
 
 }
 

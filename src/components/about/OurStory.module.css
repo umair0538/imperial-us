@@ -1,22 +1,21 @@
 .section {
-    background: #0a0a0a;
-    padding: 140px 0;
+    background: var(--bg-primary);
+    padding: 120px 0;
 }
 
 .grid {
     display: grid;
     grid-template-columns: 1fr 1.2fr;
-    gap: 100px;
+    gap: 80px;
     align-items: center;
 }
 
 .left {
-    position: sticky;
-    top: 120px;
+    min-width: 0;
 }
 
 .eyebrow {
-    color: var(--gold);
+    color: #285f5f;
     text-transform: uppercase;
     letter-spacing: 4px;
     font-size: .85rem;
@@ -27,27 +26,28 @@
 
     font-family: var(--font-heading);
 
-    font-size: clamp(3rem, 5vw, 4.5rem);
+    font-size: 3.75rem;
 
     line-height: 1.05;
 
     color: var(--text-primary);
 
     font-weight: 500;
+    letter-spacing: 0;
 }
 
 .right {
     display: flex;
     flex-direction: column;
-    gap: 35px;
+    gap: 24px;
 }
 
 .right p {
     color: var(--text-secondary);
 
-    font-size: 1.15rem;
+    font-size: 1.05rem;
 
-    line-height: 2;
+    line-height: 1.85;
 
     max-width: 700px;
 }
@@ -56,15 +56,11 @@
 
     .grid {
         grid-template-columns: 1fr;
-        gap: 60px;
-    }
-
-    .left {
-        position: static;
+        gap: 36px;
     }
 
     .left h2 {
-        font-size: 3rem;
+        font-size: 2.8rem;
     }
 
     .right p {

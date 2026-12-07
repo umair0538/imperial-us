@@ -1,54 +1,56 @@
 .section{
-    background:#0a0a0a;
-    padding:140px 0;
+    background:var(--bg-primary);
+    padding:120px 0;
 }
 
 .header{
     text-align:center;
     max-width:800px;
-    margin:0 auto 90px;
+    margin:0 auto 64px;
 }
 
 .eyebrow{
-    color:var(--gold);
+    color:#285f5f;
     text-transform:uppercase;
     letter-spacing:4px;
     font-size:.85rem;
 }
 
 .header h2{
-    margin:24px 0;
+    margin:20px 0;
 
     font-family:var(--font-heading);
 
-    font-size:clamp(2.8rem,5vw,4.5rem);
+    font-size:3.5rem;
 
     line-height:1.1;
 
     color:var(--text-primary);
 
     font-weight:500;
+    letter-spacing:0;
 }
 
 .header p{
     color:var(--text-secondary);
     line-height:1.9;
-    font-size:1.1rem;
+    font-size:1.05rem;
+    line-height:1.8;
 }
 
 .grid{
     display:grid;
     grid-template-columns:repeat(4,1fr);
-    gap:30px;
+    gap:20px;
 }
 
 .card{
 
-    background:#121212;
+    background:var(--bg-card);
 
-    border:1px solid rgba(255,255,255,.08);
+    border:1px solid var(--border);
 
-    padding:50px 35px;
+    padding:38px 26px;
 
     text-align:center;
 
@@ -82,11 +84,11 @@
 
 .card:hover{
 
-    transform:translateY(-10px);
+    transform:translateY(-4px);
 
-    border-color:rgba(200,162,71,.35);
+    border-color:rgba(64,128,128,.45);
 
-    box-shadow:0 20px 50px rgba(0,0,0,.35);
+    box-shadow:0 12px 28px rgba(8,8,8,.08);
 }
 
 .card:hover::before{
@@ -96,10 +98,10 @@
 
 .icon{
 
-    width:80px;
-    height:80px;
+    width:68px;
+    height:68px;
 
-    margin:0 auto 30px;
+    margin:0 auto 24px;
 
     border-radius:50%;
 
@@ -107,11 +109,11 @@
     justify-content:center;
     align-items:center;
 
-    background:rgba(200,162,71,.08);
+    background:rgba(64,128,128,.12);
 
-    color:var(--gold);
+    color:#285f5f;
 
-    font-size:2rem;
+    font-size:1.8rem;
 }
 
 .card h3{
@@ -125,6 +127,7 @@
     font-family:var(--font-heading);
 
     font-weight:500;
+    letter-spacing:0;
 }
 
 .card p{
@@ -133,7 +136,8 @@
 
     line-height:1.9;
 
-    font-size:1rem;
+    font-size:.95rem;
+    line-height:1.8;
 }
 
 @media(max-width:1100px){
@@ -168,7 +172,7 @@ margin-bottom:60px;
 
 .header h2{
 
-font-size:2.6rem;
+font-size:2.5rem;
 
 }
 

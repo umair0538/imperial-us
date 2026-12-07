@@ -1,9 +1,5 @@
-import CartView from "@/features/cart/components/CartView";
+import { redirect } from "next/navigation";
 
 export default function CartPage() {
-  return (
-    <main className="mx-auto max-w-7xl px-6 py-16">
-      <CartView />
-    </main>
-  );
+  redirect("/");
 }

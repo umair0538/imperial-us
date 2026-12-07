@@ -15,19 +15,19 @@ const features = [
     icon: <FaAward />,
     title: "Premium Craftsmanship",
     description:
-      "Every Imperial US timepiece is crafted using premium materials and meticulous attention to detail."
+      "Every Imperial US piece is selected with attention to materials, finish, and lasting style."
   },
   {
     icon: <FaShieldAlt />,
-    title: "12 Month Warranty",
+    title: "Warranty Coverage",
     description:
-      "Your investment is protected with a comprehensive warranty covering manufacturing defects."
+      "Coverage details are listed by product, so you know what to expect before you buy."
   },
   {
     icon: <FaShippingFast />,
     title: "Fast & Secure Delivery",
     description:
-      "Each watch is carefully packaged and shipped with reliable tracking for complete peace of mind."
+      "Orders are securely packaged and shipped with tracking so you can follow your delivery."
   },
   {
     icon: <FaHeadset />,
@@ -54,9 +54,9 @@ export default function TrustSection() {
           </h2>
 
           <p>
-            Luxury isn't only about beautiful design.
-            It's about trust, reliability, and an exceptional experience
-            from the moment you discover us until your watch is on your wrist.
+            Luxury isn&apos;t only about beautiful design.
+            It&apos;s about trust, reliable service, and a thoughtful experience
+            from your first visit through delivery and beyond.
           </p>
         </div>
 

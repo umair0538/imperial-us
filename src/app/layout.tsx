@@ -5,8 +5,6 @@ import Navbar from "@/components/Navbar/Navbar";
 import Footer from "@/components/layout/Footer";
 import { Analytics } from "@vercel/analytics/next";
 import QueryProvider from "@/providers/QueryProvider";
-import { CartDrawerProvider } from "@/features/cart/context/CartDrawerContext";
-import CartDrawer from "@/features/cart/components/CartDrawer";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -36,13 +34,10 @@ export default function RootLayout({
         className={`${inter.variable} ${cormorant.variable}`}
       >
         <QueryProvider>
-          <CartDrawerProvider>
-            <Analytics />
-            <Navbar />
-            <CartDrawer />
-              {children}
-            <Footer />
-          </CartDrawerProvider>
+          <Analytics />
+          <Navbar />
+          {children}
+          <Footer />
         </QueryProvider>
       </body>
     </html>

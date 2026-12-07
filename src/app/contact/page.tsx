@@ -1,7 +1,5 @@
 import ContactHero from "@/components/contact/ContactHero";
 import ContactForm from "@/components/contact/ContactForm";
-import FAQ from "@/components/contact/FAQ";
-import TrustSection from "@/components/contact/TrustSection";
 
 export const metadata = {
   title: "Contact | Imperial US",
@@ -16,10 +14,6 @@ export default function ContactPage() {
       <ContactHero />
 
       <ContactForm />
-
-      <FAQ />
-
-      <TrustSection />
 
     </main>
   );

@@ -1,6 +1,5 @@
 import { notFound } from "next/navigation";
 import { CatalogueService } from "@/lib/services/catalogue.service";
-import ProductCard from "@/components/product/ProductCard";
 import { ProductCardProduct } from "@/components/product/ProductCard";
 import ProductGrid from "@/components/product/ProductGrid";
 
@@ -31,6 +30,7 @@ export default async function ProductsPage({ params }: Props) {
         name: product.name,
         slug: product.slug,
         price: product.price,
+        heroImage: category === "watch" || category === "belt" || category === "sunglasses" ? product.heroImage : undefined,
         images: product.images
     })
   ));

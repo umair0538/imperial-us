@@ -7,11 +7,10 @@ import type { Product } from "@/types/catalogue";
 import styles from "./RelatedProducts.module.css";
 
 interface Props {
-  product: Product;
   relatedProducts: Product[];
 }
 
-export default function RelatedProducts({ product, relatedProducts }: Props) {
+export default function RelatedProducts({ relatedProducts }: Props) {
 
   if (relatedProducts.length === 0) return null;
 
@@ -53,10 +52,6 @@ export default function RelatedProducts({ product, relatedProducts }: Props) {
                   <span>{watch.collection} Collection</span>
 
                   <h3>{watch.name}</h3>
-
-                  <p>
-                    PKR {watch.price.toLocaleString()}
-                  </p>
 
                   <div className={styles.link}>
                     View Details →

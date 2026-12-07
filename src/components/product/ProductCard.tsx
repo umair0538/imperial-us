@@ -10,6 +10,7 @@ export interface ProductCardProduct {
     name: string;
     slug: string;
     price: number;
+    heroImage?: string;
     images: string[];
 }
 
@@ -21,6 +22,9 @@ export default function ProductCard({
     product,
 }: ProductCardProps) {
     const imageContainerRef = useRef<HTMLDivElement>(null);
+    const images = product.heroImage
+        ? [product.heroImage, ...product.images.filter((image) => image !== product.heroImage)]
+        : product.images;
 
     const [activeImage, setActiveImage] = useState(0);
 
@@ -31,7 +35,7 @@ export default function ProductCard({
 
         const nextIndex = Math.max(
             0,
-            Math.min(index, product.images.length - 1)
+            Math.min(index, images.length - 1)
         );
 
         container.scrollTo({
@@ -73,7 +77,7 @@ export default function ProductCard({
                     className={styles.imageScroller}
                     onScroll={handleScroll}
                 >
-                    {product.images.map((image, index) => (
+                    {images.map((image, index) => (
                         <Link
                             key={`${product.id}-${index}`}
                             href={`/products/${product.slug}`}
@@ -85,7 +89,7 @@ export default function ProductCard({
                                 alt={`${product.name} ${index + 1}`}
                                 fill
                                 sizes="(max-width: 600px) 50vw, (max-width: 992px) 50vw, 25vw"
-                                className={styles.productImage}
+                                className={`${styles.productImage} ${product.heroImage ? styles.coverImage : ""}`}
                             />
                         </Link>
                     ))}
@@ -93,7 +97,7 @@ export default function ProductCard({
 
 
                 {/* PREVIOUS */}
-                {product.images.length > 1 && activeImage > 0 && (
+                {images.length > 1 && activeImage > 0 && (
                     <button
                         type="button"
                         className={`${styles.arrow} ${styles.arrowLeft}`}
@@ -106,8 +110,8 @@ export default function ProductCard({
 
 
                 {/* NEXT */}
-                {product.images.length > 1 &&
-                    activeImage < product.images.length - 1 && (
+                {images.length > 1 &&
+                    activeImage < images.length - 1 && (
                         <button
                             type="button"
                             className={`${styles.arrow} ${styles.arrowRight}`}
@@ -129,10 +133,6 @@ export default function ProductCard({
                 >
                     {product.name}
                 </Link>
-
-                <p className={styles.price}>
-                    PKR {product.price.toLocaleString()}
-                </p>
 
             </div>
 

@@ -6,8 +6,6 @@ import NavItem from "./NavbarItem";
 import styles from "./Navbar.module.css";
 import Image from "next/image";
 import { useEffect, useState } from "react";
-import UserMenu from "@/components/auth/UserMenu";
-import CartButton from "@/features/cart/components/CartButton";
 
 export default function Navbar() {
     const [scrolled, setScrolled] = useState(false);
@@ -70,15 +68,6 @@ export default function Navbar() {
                     />
                 </Link>
 
-
-                {/* RIGHT */}
-                <div className={styles.rightControls}>
-
-                    <UserMenu />
-
-                    <CartButton />
-
-                </div>
 
             </div>
 

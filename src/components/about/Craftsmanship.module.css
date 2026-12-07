@@ -1,23 +1,26 @@
 .section{
-    background:#111;
-    padding:160px 0;
+    background:var(--bg-card);
+    padding:120px 0;
 }
 
 .grid{
     display:grid;
     grid-template-columns:1fr 1fr;
-    gap:80px;
+    gap:72px;
     align-items:center;
 }
 
 .imageWrapper{
     overflow:hidden;
-    border-radius:12px;
+    border-radius:8px;
+    aspect-ratio:3 / 2;
 }
 
 .image{
     width:100%;
+    height:100%;
     display:block;
+    object-fit:cover;
     transition:.6s;
 }
 
@@ -45,6 +48,7 @@
     color:var(--text-primary);
 
     font-weight:500;
+    letter-spacing:0;
 }
 
 .content p{
@@ -55,7 +59,7 @@
 
     margin-bottom:30px;
 
-    font-size:1.1rem;
+    font-size:1rem;
 }
 
 .highlights{
@@ -77,9 +81,10 @@
 
     gap:14px;
 
-    color:var(--text-primary);
+    color:var(--text-secondary);
 
     font-weight:500;
+    color:var(--text-primary);
 }
 
 .item span{

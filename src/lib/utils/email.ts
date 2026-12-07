@@ -8,8 +8,6 @@ export function getEmailOrderLink(product: Product) {
 
 I'm interested in purchasing the ${product.name} from the ${product.collection} Collection.
 
-Product Price: PKR ${product.price.toLocaleString()}
-
 Could you please share:
 
 • Availability

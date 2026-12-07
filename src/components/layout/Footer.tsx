@@ -61,35 +61,8 @@ export default function Footer() {
             About
           </Link>
 
-          <Link href="/journal">
-            Journal
-          </Link>
-
           <Link href="/contact">
             Contact
-          </Link>
-
-        </div>
-
-        {/* Support */}
-        <div>
-
-          <h4>Support</h4>
-
-          <Link href="/shipping">
-            Shipping
-          </Link>
-
-          <Link href="/returns">
-            Returns
-          </Link>
-
-          <Link href="/warranty">
-            Warranty
-          </Link>
-
-          <Link href="/faq">
-            FAQ
           </Link>
 
         </div>

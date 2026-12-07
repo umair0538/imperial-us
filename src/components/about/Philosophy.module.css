@@ -1,37 +1,15 @@
 .section {
-    background: #111111;
-    padding: 180px 0;
+    background: var(--emerald);
+    padding: 120px 0;
     position: relative;
     overflow: hidden;
-}
-
-/* Decorative glow */
-
-.section::before {
-    content: "";
-
-    position: absolute;
-
-    width: 600px;
-    height: 600px;
-
-    background: radial-gradient(
-        circle,
-        rgba(200, 162, 71, 0.08),
-        transparent 70%
-    );
-
-    top: 50%;
-    left: 50%;
-
-    transform: translate(-50%, -50%);
 }
 
 .content {
     position: relative;
     z-index: 2;
 
-    max-width: 900px;
+    max-width: 820px;
     margin: auto;
 
     text-align: center;
@@ -40,7 +18,7 @@
 .eyebrow {
     display: inline-block;
 
-    color: var(--gold);
+    color: var(--white);
 
     text-transform: uppercase;
 
@@ -48,12 +26,39 @@
 
     font-size: .85rem;
 
-    margin-bottom: 40px;
+    margin-bottom: 30px;
+}
+
+.content blockquote {
+    max-width: 800px;
+    margin: 0 auto 32px;
+    color: var(--white);
+    font-family: var(--font-heading);
+    font-size: 3.2rem;
+    font-weight: 400;
+    line-height: 1.15;
+    letter-spacing: 0;
+}
+
+.content p {
+    max-width: 700px;
+    margin: 0 auto;
+    color: rgba(248,248,248,.9);
+    font-size: 1.05rem;
+    line-height: 1.85;
 }
 
 @media (max-width:768px) {
 
     .section {
-        padding: 120px 0;
+        padding: 88px 0;
+    }
+
+    .content blockquote {
+        font-size: 2.2rem;
+    }
+
+    .content p {
+        font-size: 1rem;
     }
 }

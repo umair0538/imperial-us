@@ -83,6 +83,14 @@ export default function ProductSpecs({ product }: Props) {
       value: product.specifications.weight,
     },
     {
+      label: "Thickness",
+      value: product.specifications.thickness ?? "",
+    },
+    {
+      label: "Micro-adjustment",
+      value: product.specifications.microAdjustment ?? "",
+    },
+    {
       label: "Buckle Type",
       value: product.specifications.buckleType,
     },

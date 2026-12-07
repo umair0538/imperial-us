@@ -78,6 +78,11 @@
         transform 500ms ease;
 }
 
+.coverImage {
+    object-fit: cover;
+    object-position: center;
+}
+
 .imageSlide:hover .productImage {
     transform: scale(1.015);
 }

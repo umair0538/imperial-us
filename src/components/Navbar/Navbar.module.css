@@ -167,23 +167,6 @@
 
 
 /* ============================= */
-/* RIGHT */
-/* ============================= */
-
-.rightControls {
-    display: flex;
-
-    align-items: center;
-
-    justify-content: flex-end;
-
-    gap: 24px;
-
-    width: 180px;
-}
-
-
-/* ============================= */
 /* FULL MENU */
 /* ============================= */
 
@@ -337,30 +320,6 @@
     opacity: 1;
 
     pointer-events: auto;
-}
-
-.rightControls {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 24px;
-  width: 180px;
-
-  color: #ffffff;
-}
-
-.navbar.scrolled .rightControls {
-  color: #111111;
-}
-
-.rightControls button,
-.rightControls a {
-  color: inherit;
-  border: none;
-}
-
-.rightControls svg {
-  color: currentColor;
 }
 
 /* ============================= */

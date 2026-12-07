@@ -2,48 +2,43 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import { FaCheck } from "react-icons/fa";
+import { FaCheck, FaWhatsapp } from "react-icons/fa";
 import styles from "./ProductHero.module.css";
 import type { Product } from "@/types/catalogue";
-import { FaWhatsapp } from "react-icons/fa";
-import { MdEmail } from "react-icons/md";
-import { useCart } from "@/features/cart/hooks/useCart";
-import { ShoppingBag } from "lucide-react";
-import { Toaster, toast } from "sonner";
 
 interface Props {
   product: Product;
   whatsappLink: string,
-  emailLink: string,
 }
 
-export default function ProductHero({ product, whatsappLink, emailLink }: Props) {
+export default function ProductHero({ product, whatsappLink }: Props) {
   const [selectedImage, setSelectedImage] = useState(product.images[0]);
-
-  const onClickUrl = (url: string) => {
-    return () => openInNewTab(url)
-  }
-
-  const openInNewTab = (url: string) => {
-    const newWindow = window.open(url, '_blank', 'noopener,noreferrer')
-    if (newWindow) newWindow.opener = null
-  }
-
-  const { addItem, isAdding } = useCart();
-
-  async function handleAddToCart() {
-    const result = await addItem({
-        productId: product.id,
-        quantity: 1,
-    });
-
-    if (!result.success) {
-        toast.error(result.message);
-        return;
-    }
-
-    toast.success(`${product.name} added to your cart.`);
-  }
+  const featureItems = product.type === "belt"
+    ? [
+        product.specifications.feature1,
+        product.specifications.feature2,
+        product.specifications.feature3,
+        product.specifications.feature4,
+        product.specifications.feature5,
+        product.specifications.feature6,
+      ]
+    : product.type === "watch"
+      ? [
+          product.specifications.feature1,
+          product.specifications.feature2,
+          "1-Year Warranty",
+          product.specifications.feature3,
+          product.specifications.feature4,
+        ]
+      : [
+          product.specifications.feature1,
+          product.specifications.feature2,
+          "1-Year Warranty",
+          "Free delivery Nationwide",
+        ];
+  const features = featureItems.filter(
+    (feature): feature is string => Boolean(feature)
+  );
 
   return (
     <section className={styles.section}>
@@ -120,65 +115,28 @@ export default function ProductHero({ product, whatsappLink, emailLink }: Props)
 
           <h1>{product.name}</h1>
 
-          <p className={styles.price}>
-            PKR {product.price.toLocaleString()}
-          </p>
-
           <p className={styles.description}>
             {product.description}
           </p>
 
           <ul className={styles.features}>
-            <li>
-              <FaCheck />
-              {product.specifications.feature1}
-            </li>
-
-            <li>
-              <FaCheck />
-              {product.specifications.feature2}
-            </li>
-
-            <li>
-              <FaCheck />
-              1-Year Warranty
-            </li>
-
-            <li>
-              <FaCheck />
-              Free delivery Nationwide
-            </li>
+            {features.map((feature) => (
+              <li key={feature}>
+                <FaCheck />
+                {feature}
+              </li>
+            ))}
           </ul>
 
-          <div className={styles.order}>
-            <span>
-              Order through
-            </span>
-          </div>
-
-          <div>
-            <button
-              onClick={onClickUrl(whatsappLink)}
-              className={`
-                ${styles.button} 
-            `}>
-              <FaWhatsapp />
-              WhatsApp
-            </button>
-
-            {/*<button
-                disabled={isAdding}
-                onClick={handleAddToCart}
-                className={`
-                ${styles.button} 
-            `}
-            >
-                <ShoppingBag/>
-
-                {isAdding ? "Adding...": "Add to Cart"}
-            </button>*/}
-          </div>
-          <Toaster />
+          <a
+            href={whatsappLink}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={styles.button}
+          >
+            <FaWhatsapp />
+            Order on WhatsApp
+          </a>
 
         </div>
       </div>

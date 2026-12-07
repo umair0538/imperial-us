@@ -5,8 +5,20 @@ import MegaMenu from "./MegaMenu";
 import Dropdown from "./Dropdown";
 import styles from "./Navbar.module.css";
 
+type NavItemData = {
+    label: string;
+    href?: string;
+    dropdown?: { label: string; href: string }[];
+    collections?: {
+        name: string;
+        description: string;
+        href: string;
+        image: string;
+    }[];
+};
+
 type NavItemProps = {
-    item: any;
+    item: NavItemData;
     onNavigate?: () => void;
 };
 
@@ -41,6 +53,7 @@ export default function NavItem({
                     {item.dropdown && (
                         <Dropdown
                             items={item.dropdown}
+                            onNavigate={onNavigate}
                         />
                     )}
                 </>

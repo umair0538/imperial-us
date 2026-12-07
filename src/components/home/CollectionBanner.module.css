@@ -83,8 +83,10 @@
 /* Tablet */
 @media (max-width: 768px) {
     .banner {
-        height: 75vh;
-        min-height: 520px;
+        height: auto;
+        min-height: 0;
+        max-height: none;
+        aspect-ratio: 1774 / 887;
     }
 
     .content {
@@ -105,11 +107,6 @@
 
 /* Mobile */
 @media (max-width: 480px) {
-    .banner {
-        height: 70vh;
-        min-height: 480px;
-    }
-
     .content {
         bottom: 7%;
     }

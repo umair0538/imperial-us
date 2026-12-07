@@ -19,11 +19,9 @@ export default function OurStory() {
             <span className={styles.eyebrow}>Our Story</span>
 
             <h2>
-              Built For Men
+              Made For Those
               <br />
-              Who Refuse
-              <br />
-              To Settle.
+              Who Stand Apart.
             </h2>
           </motion.div>
 
@@ -36,21 +34,22 @@ export default function OurStory() {
             transition={{ duration: 0.8 }}
           >
             <p>
-              Imperial US was created with a simple belief — a watch should do
-              far more than tell time. It should remind you of the standards you
-              set for yourself and the legacy you strive to build.
+              Imperial US began with a simple belief: personal style should
+              never be dictated by the crowd. What you choose to wear can be a
+              quiet rebellion, a way to stand apart, trust your own direction,
+              and leave the ordinary behind.
             </p>
 
             <p>
-              Every collection is inspired by timeless design, crafted with
-              premium materials, and made for gentlemen who lead with ambition,
-              confidence, and purpose.
+              What began with watches now extends to belts and sunglasses, each
+              carrying the same point of view: distinctive design, thoughtful
+              detail, and no need to follow the crowd.
             </p>
 
             <p>
-              Whether you're closing your biggest deal, celebrating life's
-              milestones, or taking the next step toward your goals, your
-              timepiece should reflect the person you're becoming.
+              The best style comes from knowing who you are, not dressing like
+              everyone else. Imperial US is for those who keep raising their
+              standards and refuse to settle for ordinary.
             </p>
           </motion.div>
         </div>
