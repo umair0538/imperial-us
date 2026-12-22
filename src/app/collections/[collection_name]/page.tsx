@@ -29,7 +29,8 @@ export default async function CollectionPage({ params }: Props) {
   return (
     <main>
       <CollectionHero
-        videoSrc={collection.heroImage}
+        imageSrc={collection.heroImage}
+        alt={collection.name}
       />
 
       <CollectionIntro

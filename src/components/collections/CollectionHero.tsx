@@ -1,25 +1,24 @@
-"use client";
-
-import { motion } from "framer-motion";
+import Image from "next/image";
 import styles from "./CollectionHero.module.css";
 
 interface Props {
-  videoSrc?: string;
+  imageSrc: string;
+  alt: string;
 }
 
 export default function CollectionHero({
-  videoSrc,
+  imageSrc,
+  alt,
 }: Props) {
   return (
     <section className={styles.hero}>
-      <video
-        autoPlay
-        muted
-        loop
-        playsInline
-        className={styles.video}
-        key={videoSrc}
-        src={videoSrc}
+      <Image
+        src={imageSrc}
+        alt={alt}
+        fill
+        preload
+        sizes="100vw"
+        className={styles.image}
       />
     </section>
   );
