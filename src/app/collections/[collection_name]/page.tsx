@@ -21,9 +21,10 @@ export async function generateMetadata({ params }: Props) {
 
   return createPageMetadata({
     title: collection.name,
-    description: collection.description,
+    description: `Explore the Imperial US ${collection.name} Collection: top-grain cowhide ratchet belts, stainless-steel dress watches & navigator sunglasses built for modern gentlemen.`,
     path: `/collections/${collection.slug}`,
     image: collection.heroImage,
+    absoluteTitle: `${collection.name} Collection — Men's Leather Belts, Watches & Sunglasses | Imperial US`,
   });
 }
 

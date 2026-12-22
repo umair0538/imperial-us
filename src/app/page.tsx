@@ -7,6 +7,11 @@ import ProductCategories from "@/components/home/ProductCategories";
 import FeaturedProducts from "@/components/home/FeaturedProducts";
 
 export const metadata: Metadata = {
+  title: {
+    absolute: "Imperial US | Luxury Men's Leather Belts, Watches & Sunglasses",
+  },
+  description:
+    "Shop handcrafted top-grain cowhide ratchet belts, Japanese-movement watches & navigator sunglasses by Imperial US. Fast shipping across Pakistan",
   alternates: {
     canonical: "/",
   },

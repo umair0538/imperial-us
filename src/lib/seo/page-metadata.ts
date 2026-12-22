@@ -6,6 +6,7 @@ interface PageMetadataOptions {
   path: string;
   image?: string;
   type?: "website" | "article";
+  absoluteTitle?: string;
 }
 
 export function createPageMetadata({
@@ -14,11 +15,12 @@ export function createPageMetadata({
   path,
   image = "/images/collections/signature/banner.png",
   type = "website",
+  absoluteTitle,
 }: PageMetadataOptions): Metadata {
-  const socialTitle = `${title} | Imperial US`;
+  const socialTitle = absoluteTitle ?? `${title} | Imperial US`;
 
   return {
-    title,
+    title: absoluteTitle ? { absolute: absoluteTitle } : title,
     description,
     alternates: {
       canonical: path,

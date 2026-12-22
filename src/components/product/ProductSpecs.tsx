@@ -91,6 +91,14 @@ export default function ProductSpecs({ product }: Props) {
       value: product.specifications.microAdjustment ?? "",
     },
     {
+      label: "Waist Fit",
+      value: product.specifications.waistFit ?? "",
+    },
+    {
+      label: "Presentation Box",
+      value: product.specifications.presentationBox ?? "",
+    },
+    {
       label: "Buckle Type",
       value: product.specifications.buckleType,
     },
@@ -116,8 +124,6 @@ export default function ProductSpecs({ product }: Props) {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
         >
-          <span>Specifications</span>
-
           <h2>Technical Details</h2>
 
           <p>
