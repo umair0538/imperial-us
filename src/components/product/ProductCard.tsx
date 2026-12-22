@@ -8,7 +8,6 @@ import styles from "./ProductCard.module.css";
 export interface ProductCardProduct {
     id: string;
     name: string;
-    description?: string;
     slug: string;
     price: number;
     heroImage?: string;
@@ -134,10 +133,6 @@ export default function ProductCard({
                 >
                     {product.name}
                 </Link>
-
-                {product.description && (
-                    <p className={styles.productDescription}>{product.description}</p>
-                )}
 
             </div>
 

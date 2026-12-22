@@ -62,7 +62,6 @@ export default async function ProductsPage({ params }: Props) {
     productList.push({
         id: product.id,
         name: product.name,
-        description: category === "belt" ? product.description : undefined,
         slug: product.slug,
         price: product.price,
         heroImage: category === "watch" || category === "belt" || category === "sunglasses" ? product.heroImage : undefined,

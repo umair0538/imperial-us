@@ -52,6 +52,25 @@ export default function Footer() {
 
         </div>
 
+        {/* Products */}
+        <div>
+
+          <h4>Products</h4>
+
+          <Link href="/products/list/belt">
+            Leather Belts
+          </Link>
+
+          <Link href="/products/list/watch">
+            Wrist Watches
+          </Link>
+
+          <Link href="/products/list/sunglasses">
+            Sunglasses
+          </Link>
+
+        </div>
+
         {/* Company */}
         <div>
 
