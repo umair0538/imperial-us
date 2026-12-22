@@ -14,6 +14,7 @@ interface OrderItem {
   quantity: number;
   unit_price: number;
   total_price: number;
+  waist_size?: number | null;
   review: Review
 }
 
@@ -57,6 +58,12 @@ export default function OrderItems({
               <p className="mt-2 text-sm">
                 Quantity: {item.quantity}
               </p>
+
+              {item.waist_size !== null && item.waist_size !== undefined && (
+                <p className="mt-1 text-sm">
+                  Waist size: {item.waist_size}
+                </p>
+              )}
 
               <p className="mt-1 text-sm">
                 Unit Price: PKR{" "}

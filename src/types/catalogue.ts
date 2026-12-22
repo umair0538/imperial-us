@@ -11,6 +11,13 @@ export interface Product {
   type: "watch" | "sunglasses" | "belt";
   specifications: Record<string, string>;
   stock: number;
+  variants: ProductVariant[];
+}
+
+export interface ProductVariant {
+  id: string;
+  waistSize: number;
+  stock: number;
 }
 
 export interface Collection {

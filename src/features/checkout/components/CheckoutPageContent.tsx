@@ -12,6 +12,7 @@ import {
   ShippingAddress,
 } from "../validation/shipping-address.schema";
 import { Address } from "@/features/address/types/address";
+import { useState } from "react";
 
 interface CheckoutProps {
     defaultAddress?: Address | null;
@@ -21,6 +22,7 @@ export default function CheckoutPageContent({
   defaultAddress,
 }: CheckoutProps) {
   const { cart, subtotal, isLoading } = useCart();
+  const [checkoutError, setCheckoutError] = useState("");
 
   const {
     register,
@@ -50,7 +52,7 @@ export default function CheckoutPageContent({
     );
   }
 
-  if (cart.length === 0) {
+  if (cart.items.length === 0) {
     return (
       <div className="py-20 text-center">
         Your cart is empty.
@@ -59,13 +61,22 @@ export default function CheckoutPageContent({
   }
 
   const onSubmit = async (data: ShippingAddress) => {
-    await placeOrder(data);
+    setCheckoutError("");
+    const result = await placeOrder(data);
+    if (!result.success) {
+      setCheckoutError(result.message ?? "Unable to place your order.");
+    }
   };
 
   return (
     <>
       <CheckoutHeader />
       <form onSubmit={handleSubmit(onSubmit)}>
+      {checkoutError && (
+        <p className="mt-6 text-center text-red-600" role="alert">
+          {checkoutError}
+        </p>
+      )}
       <div className="mt-10 grid gap-12 lg:grid-cols-[2fr_1fr]">
           <section>
             <ShippingAddressForm register={register} errors={errors}/>

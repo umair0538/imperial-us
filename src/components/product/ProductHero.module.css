@@ -77,6 +77,65 @@
   font-size: 0.9rem;
 }
 
+.colorVariants {
+  margin-bottom: 24px;
+}
+
+.variantLabel {
+  display: block;
+  margin-bottom: 10px;
+  color: var(--text-primary);
+  font-size: .9rem;
+  font-weight: 500;
+}
+
+.variantOptions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.colorVariant {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text-primary);
+  text-decoration: none;
+  transition: border-color .2s;
+}
+
+.colorVariant:hover,
+.selectedColorVariant {
+  border-color: var(--gold);
+}
+
+.colorSwatch {
+  width: 28px;
+  height: 28px;
+  flex: 0 0 28px;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+}
+
+.colorVariantText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.variantName {
+  font-size: .8rem;
+  font-weight: 600;
+}
+
+.variantColor {
+  font-size: .7rem;
+  letter-spacing: .03em;
+}
+
 .features {
   list-style: none;
   padding: 0;
@@ -120,6 +179,44 @@
   margin-right: 7px;
   font-size: 1.1rem;
   float: left;
+}
+
+.variation {
+  margin: 0 0 24px;
+}
+
+.variation label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: .9rem;
+  font-weight: 500;
+}
+
+.variation select {
+  width: 100%;
+  max-width: 280px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg-card);
+  color: var(--text-primary);
+}
+
+.cartButton {
+  display: none;
+  cursor: pointer;
+  font: inherit;
+}
+
+.cartButton:disabled,
+.disabled {
+  cursor: not-allowed;
+  opacity: .55;
+}
+
+.cartMessage {
+  margin-top: 12px;
+  font-size: .9rem;
 }
 
 @media (max-width: 900px) {

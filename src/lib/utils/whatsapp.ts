@@ -1,10 +1,10 @@
 import type { Product } from "@/types/catalogue";
 import { siteConfig } from "@/config/site";
 
-export function getWhatsAppOrderLink(product: Product) {
+export function getWhatsAppOrderLink(product: Product, waistSize?: number) {
   const message = `Hello,
 
-I'm interested in ordering the ${product.name} from the ${product.collection} Collection.
+I'm interested in ordering the ${product.name} from the ${product.collection} Collection.${waistSize === undefined ? "" : `\n\nWaist size: ${waistSize}`}
 
 Could you please share:
 

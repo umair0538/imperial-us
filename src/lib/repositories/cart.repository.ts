@@ -1,10 +1,28 @@
 import { createClient } from "@/lib/supabase/server";
-import { CartProduct, CartItem, Cart } from "@/features/cart/types/cart";
+import type { CartProduct, Cart } from "@/features/cart/types/cart";
+
+type CartProductRow = {
+  id: string;
+  slug: string;
+  name: string;
+  hero_image: string;
+  price_amount: number;
+  stock: number;
+  product_type: CartProduct["type"];
+};
+
+type CartRow = {
+  id: string;
+  quantity: number;
+  waist_size: number | null;
+  product: CartProductRow | CartProductRow[] | null;
+};
 
 export interface CreateCartItemDto {
   user_id: string;
   product_id: string;
   quantity: number;
+  waist_size: number | null;
 };
 
 export class CartRepository {
@@ -19,6 +37,7 @@ export class CartRepository {
       .select(`
         id,
         quantity,
+        waist_size,
         created_at,
         updated_at,
         product:products (
@@ -27,7 +46,8 @@ export class CartRepository {
           name,
           price_amount,
           stock,
-          hero_image
+          hero_image,
+          product_type
         )
       `)
       .eq("user_id", userId)
@@ -40,20 +60,68 @@ export class CartRepository {
 
   static async getCartItem(
     userId: string,
-    productId: string
+    productId: string,
+    waistSize: number | null
   ) {
     const supabase = await createClient();
 
-    const { data, error } = await supabase
-      .from("cart_items")
-      .select("*")
-      .eq("user_id", userId)
-      .eq("product_id", productId)
-      .maybeSingle();
+    const query = waistSize === null
+      ? supabase
+          .from("cart_items")
+          .select("id, quantity, waist_size")
+          .eq("user_id", userId)
+          .eq("product_id", productId)
+          .is("waist_size", null)
+      : supabase
+          .from("cart_items")
+          .select("*")
+          .eq("user_id", userId)
+          .eq("product_id", productId)
+          .eq("waist_size", waistSize);
+
+    const { data, error } = await query.maybeSingle();
 
     if (error) throw error;
 
-    return CartRepository.cartItemFromData(data);
+    return data;
+  }
+
+  static async getProductType(productId: string) {
+    const supabase = await createClient();
+    const { data, error } = await supabase
+      .from("products")
+      .select("product_type")
+      .eq("id", productId)
+      .maybeSingle();
+
+    if (error) throw error;
+    return data?.product_type ?? null;
+  }
+
+  static async getVariantStock(productId: string, waistSize: number) {
+    const supabase = await createClient();
+    const { data, error } = await supabase
+      .from("product_variants")
+      .select("stock")
+      .eq("product_id", productId)
+      .eq("waist_size", waistSize)
+      .maybeSingle();
+
+    if (error) throw error;
+    return data?.stock ?? null;
+  }
+
+  static async getCartItemById(cartItemId: string, userId: string) {
+    const supabase = await createClient();
+    const { data, error } = await supabase
+      .from("cart_items")
+      .select("id, product_id, quantity, waist_size")
+      .eq("id", cartItemId)
+      .eq("user_id", userId)
+      .maybeSingle();
+
+    if (error) throw error;
+    return data;
   }
 
   /**
@@ -78,7 +146,8 @@ export class CartRepository {
    */
   static async updateQuantity(
     cartItemId: string,
-    quantity: number
+    quantity: number,
+    userId: string
   ) {
     const supabase = await createClient();
 
@@ -89,6 +158,7 @@ export class CartRepository {
         updated_at: new Date().toISOString(),
       })
       .eq("id", cartItemId)
+      .eq("user_id", userId)
       .select()
       .single();
 
@@ -100,13 +170,14 @@ export class CartRepository {
   /**
    * Remove one item
    */
-  static async removeItem(cartItemId: string) {
+  static async removeItem(cartItemId: string, userId: string) {
     const supabase = await createClient();
 
     const { error } = await supabase
       .from("cart_items")
       .delete()
-      .eq("id", cartItemId);
+      .eq("id", cartItemId)
+      .eq("user_id", userId);
 
     if (error) throw error;
   }
@@ -144,50 +215,37 @@ export class CartRepository {
     return count ?? 0;
   }
 
-  private static cartFromData(data: any[]) {
+  private static cartFromData(data: CartRow[] | null): Cart {
     const cart:Cart = {
         items: [],
         subtotal: 0,
         itemCount: 0
     };
 
-    for (let i = 0; i < data.length; i++) {
+    for (const row of data ?? []) {
+        const product = Array.isArray(row.product) ? row.product[0] : row.product;
+        if (!product) {
+          throw new Error(`Cart item ${row.id} has no associated product.`);
+        }
+
         cart["items"].push({
-            id: data[i]["id"],
-            quantity: data[i]["quantity"],
+            id: row.id,
+            quantity: row.quantity,
             product: {
-                id: data[i]["product"]["id"],
-                slug: data[i]["product"]["slug"],
-                name: data[i]["product"]["name"],
-                heroImage: data[i]["product"]["hero_image"],
-                price: data[i]["product"]["price_amount"] / 100,
-                stock: data[i]["product"]["stock"],
+                id: product.id,
+                slug: product.slug,
+                name: product.name,
+                heroImage: product.hero_image,
+                price: product.price_amount / 100,
+                stock: product.stock,
+                type: product.product_type,
+                waistSize: row.waist_size ?? undefined,
             }
         });
-        cart["subtotal"] += data[i]["product"]["price_amount"];
+        cart["subtotal"] += product.price_amount;
     }
 
     cart["subtotal"] = cart["subtotal"] / 100;
     return cart;
-  }
-
-  private static cartItemFromData(data: any) {
-    if (data === null)
-        return null;
-
-    const cartItem: CartItem = {
-        id: data["id"],
-        quantity: data["quantity"],
-        product: {
-            id: "",
-            slug: "",
-            name: "",
-            heroImage: "",
-            price: 0,
-            stock: 0
-        }
-    };
-
-    return cartItem;
   }
 }

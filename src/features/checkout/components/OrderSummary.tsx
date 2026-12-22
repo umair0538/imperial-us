@@ -66,6 +66,12 @@ export default function OrderSummary({
                   {item.product.name}
                 </p>
 
+                {item.product.waistSize !== undefined && (
+                  <p className="text-sm">
+                    Waist size: {item.product.waistSize}
+                  </p>
+                )}
+
                 <p className="text-sm">
                   Qty × {item.quantity}
                 </p>

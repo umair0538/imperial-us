@@ -5,6 +5,8 @@ export interface CartProduct {
   heroImage: string;
   price: number;
   stock: number;
+  type: "watch" | "sunglasses" | "belt";
+  waistSize?: number;
 }
 
 export interface CartItem {

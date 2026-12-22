@@ -1,7 +1,6 @@
 import { CartRepository } from "../repositories/cart.repository";
 import { OrderRepository } from "../repositories/order.repository";
 import type { ShippingAddress } from "@/features/checkout/types/checkout";
-import type { Result } from "../types/result";
 import { AddressService } from "@/lib/services/address.service";
 import { WarrantyService } from "@/lib/services/warranty.service";
 
@@ -26,6 +25,28 @@ export class OrderService {
         success: false,
         message: "Your cart is empty.",
       };
+    }
+
+    if (cart.items.some((item) => item.product.type === "belt" && item.product.waistSize === undefined)) {
+      return {
+        success: false,
+        message: "Select a waist size for every belt in your cart before placing the order.",
+      };
+    }
+
+    for (const item of cart.items) {
+      if (item.product.waistSize === undefined) continue;
+
+      const stock = await CartRepository.getVariantStock(
+        item.product.id,
+        item.product.waistSize
+      );
+      if (stock === null || item.quantity > stock) {
+        return {
+          success: false,
+          message: `Waist size ${item.product.waistSize} is no longer available in the requested quantity.`,
+        };
+      }
     }
 
     const subtotal = cart.items.reduce(
@@ -99,6 +120,13 @@ export class OrderService {
     );
 
     if (orderItems.error) {
+      if (orderItems.error.code === "P0001") {
+        return {
+          success: false,
+          message: "A selected waist size is no longer available. Please review your cart.",
+        };
+      }
+
       return {
         success: false,
         message:

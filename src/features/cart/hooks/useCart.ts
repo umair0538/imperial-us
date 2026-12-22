@@ -1,6 +1,5 @@
 "use client";
 
-import { useMemo } from "react";
 import {
   useMutation,
   useQuery,
@@ -12,14 +11,16 @@ import { addToCart } from "../actions/add-to-cart";
 import { updateCartItem } from "../actions/update-item";
 import { removeCartItem } from "../actions/remove-item";
 import { clearCart } from "../actions/clear-cart";
-import { CartItem as CartItemType } from "../types/cart";
+import { CartItem as CartItemType, Cart } from "../types/cart";
+
+const emptyCart: Cart = { items: [], subtotal: 0, itemCount: 0 };
 
 export function useCart() {
   const queryClient = useQueryClient();
 
   // Load cart
   const {
-    data: cart = [],
+    data: cart = emptyCart,
     isLoading,
   } = useQuery({
     queryKey: ["cart"],

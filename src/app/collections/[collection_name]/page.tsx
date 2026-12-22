@@ -10,6 +10,12 @@ interface Props {
   };
 }
 
+export const revalidate = 300;
+
+export function generateStaticParams() {
+  return [];
+}
+
 export default async function CollectionPage({ params }: Props) {
   const { collection_name } = await params;
   console.log(collection_name);

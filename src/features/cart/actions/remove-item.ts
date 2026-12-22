@@ -27,7 +27,7 @@ export async function removeCartItem(
       };
     }
 
-    const result = await CartService.removeItem(cartItemId);
+    const result = await CartService.removeItem(user.id, cartItemId);
 
     if (!result.success) {
       return result;

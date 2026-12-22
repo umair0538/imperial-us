@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { Trash2 } from "lucide-react";
 import QuantitySelector from "./QuantitySelector";
 import styles from "./CartItem.module.css";
@@ -42,6 +43,13 @@ export default function CartItem({
             <h3 className="font-semibold">
               {product.name}
             </h3>
+            {product.type === "belt" && (
+              <p className="mt-1 text-sm">
+                {product.waistSize === undefined
+                  ? <Link href={`/products/${product.slug}`}>Select a waist size</Link>
+                  : `Waist size: ${product.waistSize}`}
+              </p>
+            )}
           </div>
 
           <div className="flex-1">

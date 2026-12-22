@@ -34,6 +34,7 @@ export async function updateCartItem(
     }
 
     const result = await CartService.updateQuantity(
+      user.id,
       input.cartItemId,
       input.quantity
     );

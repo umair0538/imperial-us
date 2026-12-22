@@ -1,6 +1,7 @@
 import { CartRepository } from "@/lib/repositories/cart.repository";
+import type { Cart } from "@/features/cart/types/cart";
 
-export interface ServiceResult<T> {
+export interface ServiceResult<T = unknown> {
   success: boolean;
   data?: T;
   message?: string;
@@ -10,7 +11,7 @@ export class CartService {
   /**
    * Returns the current user's cart
    */
-  static async getCart(userId: string): Promise<ServiceResult<any>> {
+  static async getCart(userId: string): Promise<ServiceResult<Cart>> {
     try {
       const cart = await CartRepository.getCart(userId);
 
@@ -35,19 +36,54 @@ export class CartService {
   static async addItem(
     userId: string,
     productId: string,
+    waistSize?: number,
     quantity = 1
-  ): Promise<ServiceResult<any>> {
+  ): Promise<ServiceResult> {
     try {
-      // Check existing cart item
+      if (!Number.isInteger(quantity) || quantity < 1) {
+        return { success: false, message: "Quantity must be at least one." };
+      }
+
+      const productType = await CartRepository.getProductType(productId);
+      if (!productType) {
+        return { success: false, message: "Product not found." };
+      }
+
+      if (productType === "belt" && waistSize === undefined) {
+        return { success: false, message: "Please select a waist size." };
+      }
+
+      if (productType !== "belt" && waistSize !== undefined) {
+        return { success: false, message: "This product has no waist-size variants." };
+      }
+
+      const selectedWaistSize = productType === "belt" ? waistSize! : null;
+      const stock = selectedWaistSize === null
+        ? null
+        : await CartRepository.getVariantStock(productId, selectedWaistSize);
+
+      if (selectedWaistSize !== null && stock === null) {
+        return { success: false, message: "That waist size is unavailable." };
+      }
+
       const existing = await CartRepository.getCartItem(
         userId,
-        productId
+        productId,
+        selectedWaistSize
       );
 
       if (existing) {
+        if (stock !== null && existing.quantity + quantity > stock) {
+          return {
+            success: false,
+            message: `Only ${stock} available in waist size ${selectedWaistSize}.`,
+          };
+        }
+
         const updated = await CartRepository.updateQuantity(
           existing.id,
-          existing.quantity + quantity
+          existing.quantity + quantity,
+          userId
         );
 
         return {
@@ -60,6 +96,7 @@ export class CartService {
         user_id: userId,
         product_id: productId,
         quantity,
+        waist_size: selectedWaistSize,
       });
 
       return {
@@ -80,21 +117,41 @@ export class CartService {
    * Update quantity.
    */
   static async updateQuantity(
+    userId: string,
     cartItemId: string,
     quantity: number
-  ): Promise<ServiceResult<any>> {
+  ): Promise<ServiceResult> {
     try {
       if (quantity <= 0) {
-        await CartRepository.removeItem(cartItemId);
+        await CartRepository.removeItem(cartItemId, userId);
 
         return {
           success: true,
         };
       }
 
+      const cartItem = await CartRepository.getCartItemById(cartItemId, userId);
+      if (!cartItem) {
+        return { success: false, message: "Cart item not found." };
+      }
+
+      if (cartItem.waist_size !== null) {
+        const stock = await CartRepository.getVariantStock(
+          cartItem.product_id,
+          cartItem.waist_size
+        );
+        if (stock === null || quantity > stock) {
+          return {
+            success: false,
+            message: `Only ${stock ?? 0} available in waist size ${cartItem.waist_size}.`,
+          };
+        }
+      }
+
       const item = await CartRepository.updateQuantity(
         cartItemId,
-        quantity
+        quantity,
+        userId
       );
 
       return {
@@ -115,10 +172,11 @@ export class CartService {
    * Remove item.
    */
   static async removeItem(
+    userId: string,
     cartItemId: string
   ): Promise<ServiceResult<void>> {
     try {
-      await CartRepository.removeItem(cartItemId);
+      await CartRepository.removeItem(cartItemId, userId);
 
       return {
         success: true,

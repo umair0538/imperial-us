@@ -6,6 +6,7 @@ import { CartService } from "@/lib/services/cart.service";
 
 export interface AddToCartInput {
   productId: string;
+  waistSize?: number;
   quantity?: number;
 }
 
@@ -36,6 +37,7 @@ export async function addToCart(
     const result = await CartService.addItem(
       user.id,
       input.productId,
+      input.waistSize,
       input.quantity ?? 1
     );
 

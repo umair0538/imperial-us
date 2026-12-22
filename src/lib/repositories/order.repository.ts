@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
+import type { CartItem } from "@/features/cart/types/cart";
 
 export interface CreateOrderParams {
   userId: string;
@@ -40,7 +41,7 @@ export class OrderRepository {
 
   static async createOrderItems(
     orderId: string,
-    cartItems: any[]
+    cartItems: CartItem[]
   ) {
     const supabase = await createClient();
 
@@ -55,6 +56,7 @@ export class OrderRepository {
         quantity: item.quantity,
         unit_price: unitPrice,
         total_price: unitPrice * item.quantity,
+        waist_size: item.product.waistSize ?? null,
       };
     });
 

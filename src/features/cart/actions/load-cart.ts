@@ -2,8 +2,11 @@
 
 import { createClient } from "@/lib/supabase/server";
 import { CartService } from "@/lib/services/cart.service";
+import type { Cart } from "../types/cart";
 
-export async function loadCart() {
+const emptyCart: Cart = { items: [], subtotal: 0, itemCount: 0 };
+
+export async function loadCart(): Promise<Cart> {
 
   const supabase = await createClient();
 
@@ -11,9 +14,13 @@ export async function loadCart() {
     data: { user },
   } = await supabase.auth.getUser();
 
-  if (!user) return [];
+  if (!user) return emptyCart;
 
   const result = await CartService.getCart(user.id);
 
-  return result.success ? result.data : [];
+  if (!result.success || !result.data) {
+    throw new Error(result.message ?? "Unable to load cart.");
+  }
+
+  return result.data;
 }

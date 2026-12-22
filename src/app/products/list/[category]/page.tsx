@@ -15,6 +15,12 @@ const titles: Record<string, string> = {
   sunglasses: "Men's Sunglasses"
 }
 
+export const revalidate = 300;
+
+export function generateStaticParams() {
+  return [];
+}
+
 export default async function ProductsPage({ params }: Props) {
   const { category } = await params;
 
