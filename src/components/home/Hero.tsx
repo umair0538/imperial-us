@@ -10,6 +10,7 @@ export default function Hero() {
         loop
         playsInline
         className={styles.video}
+        poster="/images/hero-mobile-poster.jpg"
       >
         <source
           src="/videos/hero-mobile.mp4"
