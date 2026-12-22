@@ -1,13 +1,15 @@
 import SupportHero from "@/components/support/SupportHero/SupportHero";
 import CTASection from "@/components/support/CTASection/CTASection";
+import { createPageMetadata } from "@/lib/seo/page-metadata";
 
 import styles from "./page.module.css";
 
-export const metadata = {
-  title: "FAQ | Imperial US",
+export const metadata = createPageMetadata({
+  title: "Frequently Asked Questions",
   description:
     "Frequently asked questions about Imperial US products, shipping, warranty, and returns.",
-};
+  path: "/faq",
+});
 
 const faqSections = [
   {

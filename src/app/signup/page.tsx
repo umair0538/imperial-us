@@ -1,5 +1,14 @@
+import type { Metadata } from "next";
 import AuthForm from "@/components/auth/AuthForm";
 import styles from "@/app/auth/auth.module.css";
+
+export const metadata: Metadata = {
+  title: "Create Account",
+  robots: {
+    index: false,
+    follow: false,
+  },
+};
 
 export default function SignupPage() {
   return (

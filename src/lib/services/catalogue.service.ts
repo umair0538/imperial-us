@@ -12,6 +12,12 @@ const getCachedProductBySlug = unstable_cache(
   { revalidate: CATALOGUE_CACHE_SECONDS, tags: ["catalogue"] }
 );
 
+const getCachedSitemapProductSlugs = unstable_cache(
+  async () => CatalogueRepository.getSitemapProductSlugs(),
+  ["catalogue-sitemap-products-v1", deploymentCacheKey],
+  { revalidate: CATALOGUE_CACHE_SECONDS, tags: ["catalogue"] }
+);
+
 const getCachedCollectionBySlug = unstable_cache(
   async (slug: string) => CatalogueRepository.getCollectionBySlug(slug),
   ["catalogue-collection-v1", deploymentCacheKey],
@@ -31,6 +37,10 @@ const getCachedProductsByType = unstable_cache(
 );
 
 export class CatalogueService {
+  static async getSitemapProductSlugs() {
+    return getCachedSitemapProductSlugs();
+  }
+
   static async getProductBySlug(slug: string) {
     return getCachedProductBySlug(slug);
   }

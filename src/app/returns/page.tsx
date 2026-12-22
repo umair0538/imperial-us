@@ -1,12 +1,14 @@
 import SupportHero from "@/components/support/SupportHero/SupportHero";
 import SupportSection from "@/components/support/SupportSection/SupportSection";
 import CTASection from "@/components/support/CTASection/CTASection";
+import { createPageMetadata } from "@/lib/seo/page-metadata";
 
-export const metadata = {
-  title: "Returns & Exchanges | Imperial US",
+export const metadata = createPageMetadata({
+  title: "Returns & Exchanges",
   description:
     "Learn about the Imperial US returns, exchanges, and refund policy.",
-};
+  path: "/returns",
+});
 
 export default function ReturnsPage() {
   return (

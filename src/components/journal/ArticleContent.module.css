@@ -24,3 +24,39 @@
 
     margin-bottom:40px;
 }
+
+.relatedLinks {
+    margin-top: 60px;
+    padding-top: 32px;
+    border-top: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.relatedLinks h2 {
+    color: var(--text-primary);
+    font-family: var(--font-heading);
+    font-size: 1.75rem;
+    font-weight: 500;
+    margin: 0 0 20px;
+}
+
+.relatedLinks ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.relatedLinks a {
+    display: inline-flex;
+    padding: 12px 16px;
+    border: 1px solid var(--gold);
+    color: var(--gold);
+    text-decoration: none;
+}
+
+.relatedLinks a:hover {
+    background: var(--gold);
+    color: var(--white);
+}

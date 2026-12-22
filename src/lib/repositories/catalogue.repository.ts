@@ -35,6 +35,19 @@ export type CollectionRow = {
 
 export class CatalogueRepository {
 
+  static async getSitemapProductSlugs() {
+    const supabase = catalogueClient;
+
+    const { data, error } = await supabase
+      .from("products")
+      .select("slug")
+      .eq("is_active", true);
+
+    if (error) throw new Error(`Unable to load product sitemap entries: ${error.message}`);
+
+    return data.map(({ slug }) => slug);
+  }
+
   static async getProductBySlug(slug: string) {
     const supabase = catalogueClient;
 

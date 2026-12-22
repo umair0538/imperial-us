@@ -2,6 +2,7 @@ import ProductHero from "@/components/product/ProductHero";
 import ProductSpecs from "@/components/product/ProductSpecs";
 import RelatedProducts from "@/components/product/RelatedProducts";
 import { CatalogueService } from "@/lib/services/catalogue.service";
+import { createPageMetadata } from "@/lib/seo/page-metadata";
 import { notFound } from 'next/navigation';
 
 interface Props {
@@ -11,6 +12,24 @@ interface Props {
   searchParams: Promise<{
     waistSize?: string | string[];
   }>;
+}
+
+export async function generateMetadata({
+  params,
+}: Pick<Props, "params">) {
+  const { slug } = await params;
+  const product = await CatalogueService.getProductBySlug(slug);
+
+  if (!product) {
+    notFound();
+  }
+
+  return createPageMetadata({
+    title: product.name,
+    description: product.description,
+    path: `/products/${product.slug}`,
+    image: product.heroImage,
+  });
 }
 
 export default async function ProductPage({ params, searchParams }: Props) {

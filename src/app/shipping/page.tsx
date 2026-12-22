@@ -1,12 +1,14 @@
 import SupportHero from "@/components/support/SupportHero/SupportHero";
 import SupportSection from "@/components/support/SupportSection/SupportSection";
 import CTASection from "@/components/support/CTASection/CTASection";
+import { createPageMetadata } from "@/lib/seo/page-metadata";
 
-export const metadata = {
-  title: "Shipping | Imperial US",
+export const metadata = createPageMetadata({
+  title: "Shipping Information",
   description:
     "Learn about Imperial US shipping times, processing, delivery estimates, and international shipping.",
-};
+  path: "/shipping",
+});
 
 export default function ShippingPage() {
   return (

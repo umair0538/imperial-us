@@ -1,6 +1,14 @@
 import SupportHero from "@/components/support/SupportHero/SupportHero";
 import SupportSection from "@/components/support/SupportSection/SupportSection";
 import CTASection from "@/components/support/CTASection/CTASection";
+import { createPageMetadata } from "@/lib/seo/page-metadata";
+
+export const metadata = createPageMetadata({
+  title: "Warranty",
+  description:
+    "Learn about the Imperial US 1-Year Limited Warranty, what it covers, and how to make a claim.",
+  path: "/warranty",
+});
 
 export default function WarrantyPage() {
   return (
