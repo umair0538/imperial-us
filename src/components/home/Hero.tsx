@@ -10,8 +10,14 @@ export default function Hero() {
         loop
         playsInline
         className={styles.video}
-        src="/videos/hero.mp4"
-      />
+      >
+        <source
+          src="/videos/hero-mobile.mp4"
+          type="video/mp4"
+          media="(max-width: 768px)"
+        />
+        <source src="/videos/hero.mp4" type="video/mp4" />
+      </video>
 
       {/*<div className={styles.overlay} />
 
