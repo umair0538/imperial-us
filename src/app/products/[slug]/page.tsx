@@ -1,8 +1,8 @@
 import ProductHero from "@/components/product/ProductHero";
-import ProductSpecs from "@/components/product/ProductSpecs";
 import RelatedProducts from "@/components/product/RelatedProducts";
 import { CatalogueService } from "@/lib/services/catalogue.service";
 import { createPageMetadata } from "@/lib/seo/page-metadata";
+import { createClient } from "@/lib/supabase/server";
 import { notFound } from 'next/navigation';
 
 interface Props {
@@ -49,6 +49,8 @@ export default async function ProductPage({ params, searchParams }: Props) {
     ? requestedWaistSize
     : undefined;
   const relatedProducts = await CatalogueService.getRelatedProducts(product);
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
 
   return (
     <main>
@@ -56,8 +58,8 @@ export default async function ProductPage({ params, searchParams }: Props) {
         key={product.id}
         product={product} 
         initialWaistSize={initialWaistSize}
+        isAuthenticated={Boolean(user)}
       />
-      <ProductSpecs product={product} />
       <RelatedProducts relatedProducts={relatedProducts} />
     </main>
   );

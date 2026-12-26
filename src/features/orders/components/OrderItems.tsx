@@ -14,6 +14,7 @@ interface OrderItem {
   quantity: number;
   unit_price: number;
   total_price: number;
+  voucher_discount_amount?: number | null;
   waist_size?: number | null;
   review: Review
 }
@@ -69,6 +70,12 @@ export default function OrderItems({
                 Unit Price: PKR{" "}
                 {Number(item.unit_price).toLocaleString()}
               </p>
+              {Number(item.voucher_discount_amount ?? 0) > 0 && (
+                <p className="mt-1 text-sm text-green-700">
+                  Voucher savings: PKR{" "}
+                  {Number(item.voucher_discount_amount).toLocaleString()}
+                </p>
+              )}
             </div>
 
             <div className="text-right">

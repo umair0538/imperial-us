@@ -16,7 +16,7 @@ export default function RelatedProducts({ relatedProducts }: Props) {
 
   return (
     <section className={styles.section}>
-      <div className="container">
+      <div className={`container ${styles.contentWidth}`}>
 
         <motion.div
           className={styles.heading}

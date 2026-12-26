@@ -13,11 +13,16 @@ export const shippingAddressSchema = z.object({
 
   email: z
     .string()
+    .trim()
     .email("Please enter a valid email address"),
 
   phone: z
     .string()
-    .min(10, "Please enter a valid phone number"),
+    .trim()
+    .refine((value) => {
+      const digitCount = value.replace(/\D/g, "").length;
+      return digitCount >= 10 && digitCount <= 15;
+    }, "Please enter a valid phone number"),
 
   address1: z
     .string()

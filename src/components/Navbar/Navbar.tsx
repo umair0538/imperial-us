@@ -7,11 +7,14 @@ import styles from "./Navbar.module.css";
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
+import CartButton from "@/features/cart/components/CartButton";
+import UserMenu from "@/components/auth/UserMenu";
 
 export default function Navbar() {
     const pathname = usePathname();
     const [scrolled, setScrolled] = useState(false);
     const [menuOpen, setMenuOpen] = useState(false);
+    const isHomeAtTop = pathname === "/" && !scrolled;
 
     useEffect(() => {
         const onScroll = () => setScrolled(window.scrollY > 0);
@@ -23,10 +26,11 @@ export default function Navbar() {
     }, [pathname]);
 
     return (
+        <>
         <header
             className={`${styles.navbar} ${
                 scrolled ? styles.scrolled : ""
-            } ${pathname === "/" && !scrolled ? styles.homeAtTop : ""}`}
+            } ${isHomeAtTop ? styles.homeAtTop : ""}`}
         >
             <div className={styles.container}>
 
@@ -63,17 +67,34 @@ export default function Navbar() {
                     onClick={() => setMenuOpen(false)}
                 >
                     <Image
-                        src="/no-tagline.png"
-                        alt="Imperial US"
-                        width={110}
-                        height={70}
+                        src="/crown.png"
+                        alt="Imperial US crown"
+                        width={68}
+                        height={51}
                         priority
                     />
                 </Link>
 
+                <div className={styles.rightControls}>
+                    <CartButton />
+                    <UserMenu />
+                </div>
 
             </div>
 
+            {!isHomeAtTop && (
+                <div
+                    className={styles.announcement}
+                    role="region"
+                    aria-label="Store announcements"
+                >
+                    <span>Free shipping throughout Pakistan</span>
+                    <span className={styles.announcementSeparator} aria-hidden="true">•</span>
+                    <span>Cash on Delivery</span>
+                    <span className={styles.announcementSeparator} aria-hidden="true">•</span>
+                    <span>Launch discount: 50% flat</span>
+                </div>
+            )}
 
             {/* FULL MENU */}
             <div
@@ -97,5 +118,9 @@ export default function Navbar() {
             </div>
 
         </header>
+        {pathname !== "/" && (
+            <div className={styles.announcementSpacer} aria-hidden="true" />
+        )}
+        </>
     );
 }

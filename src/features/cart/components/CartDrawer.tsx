@@ -15,9 +15,11 @@ export default function CartDrawer() {
   const {
     cart,
     subtotal,
+    discount,
     updateQuantity,
     removeItem,
     isLoading,
+    isError,
   } = useCart();
 
   return (
@@ -70,6 +72,10 @@ export default function CartDrawer() {
               <div className="flex h-full items-center justify-center">
                 <p>Loading...</p>
               </div>
+            ) : isError ? (
+              <div className="flex h-full items-center justify-center">
+                <p role="alert">Unable to load your cart. Please try again.</p>
+              </div>
             ) : cart.items.length === 0 ? (
               <EmptyCart />
             ) : (
@@ -100,7 +106,7 @@ export default function CartDrawer() {
 
           {cart.items && cart.items.length > 0 && (
             <div className="border-t p-6">
-              <CartSummary subtotal={subtotal} />
+              <CartSummary subtotal={subtotal} discount={discount} />
             </div>
           )}
       </section>

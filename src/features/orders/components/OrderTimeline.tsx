@@ -27,7 +27,7 @@ const steps = [
     key: "packed",
     title: "Carefully Packed",
     description:
-      "Your Imperial US timepiece has been packed securely.",
+      "Your Imperial US order has been packed securely.",
   },
   {
     key: "shipped",

@@ -1,8 +1,8 @@
 "use server";
 
 import { invalidateCartCache } from "@/lib/cache";
-import { createClient } from "@/lib/supabase/server";
 import { CartService } from "@/lib/services/cart.service";
+import { getCartOwner } from "../server/cart-session";
 
 export interface ActionResult {
   success: boolean;
@@ -11,21 +11,15 @@ export interface ActionResult {
 
 export async function clearCart(): Promise<ActionResult> {
   try {
-    const supabase = await createClient();
-
-    const {
-      data: { user },
-      error,
-    } = await supabase.auth.getUser();
-
-    if (error || !user) {
+    const owner = await getCartOwner();
+    if (!owner) {
       return {
         success: false,
-        message: "Please login.",
+        message: "Cart is empty.",
       };
     }
 
-    const result = await CartService.clearCart(user.id);
+    const result = await CartService.clearCart(owner);
 
     if (!result.success) {
       return result;

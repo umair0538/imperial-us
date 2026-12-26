@@ -19,20 +19,7 @@ export default function CartButton() {
       <ShoppingBag className="h-5 w-5" />
 
       {itemCount > 0 && (
-        <span
-          className="
-            absolute
-            -right-1
-            -top-1
-            flex
-            h-5
-            w-5
-            items-center
-            justify-center
-            rounded-full
-            font-semibold
-          "
-        >
+        <span className={navbarStyles.cartCount}>
           {itemCount}
         </span>
       )}

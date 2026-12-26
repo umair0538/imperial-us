@@ -45,10 +45,16 @@ export default function EditProfileForm({
 
   function onSubmit(data: ProfileForm) {
     startTransition(async () => {
-      const result = await updateProfile(data);
+      let result: Awaited<ReturnType<typeof updateProfile>>;
+      try {
+        result = await updateProfile(data);
+      } catch (error) {
+        console.error("Profile update failed:", error);
+        toast.error("Unable to update your profile. Please try again.");
+        return;
+      }
 
       if (!result.success) {
-        // server validation errors
         if (result.errors?.fieldErrors) {
           Object.entries(result.errors.fieldErrors).forEach(
             ([field, messages]) => {
@@ -59,8 +65,10 @@ export default function EditProfileForm({
               }
             }
           );
+          return;
         }
 
+        toast.error(result.message ?? "Unable to update your profile.");
         return;
       }
 

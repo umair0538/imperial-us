@@ -7,12 +7,24 @@ import styles from "./AuthForm.module.css";
 
 const initialState: AuthFormState = {};
 
-export default function AuthForm({ mode }: { mode: "login" | "signup" }) {
+export default function AuthForm({
+  mode,
+  next,
+}: {
+  mode: "login" | "signup";
+  next?: string;
+}) {
   const isSignup = mode === "signup";
   const [state, action, pending] = useActionState(isSignup ? signUp : signIn, initialState);
+  const accountLink = isSignup ? "/login" : "/signup";
+  const accountHref = next
+    ? `${accountLink}?next=${encodeURIComponent(next)}`
+    : accountLink;
 
   return (
     <form action={action} className={styles.form} noValidate>
+      {next && <input type="hidden" name="next" value={next} />}
+
       {isSignup && (
         <label className={styles.field}>
           <span>Full name</span>
@@ -31,6 +43,12 @@ export default function AuthForm({ mode }: { mode: "login" | "signup" }) {
         {isSignup && <small>At least 8 characters.</small>}
       </label>
 
+      {!isSignup && (
+        <p className={styles.switch}>
+          <Link href="/forgot-password">Forgot your password?</Link>
+        </p>
+      )}
+
       {state.error && <p className={styles.error} role="alert">{state.error}</p>}
       {state.message && <p className={styles.success} role="status">{state.message}</p>}
 
@@ -40,7 +58,7 @@ export default function AuthForm({ mode }: { mode: "login" | "signup" }) {
 
       <p className={styles.switch}>
         {isSignup ? "Already have an account?" : "New to Imperial US?"}{" "}
-        <Link href={isSignup ? "/login" : "/signup"}>
+        <Link href={accountHref}>
           {isSignup ? "Sign in" : "Create an account"}
         </Link>
       </p>

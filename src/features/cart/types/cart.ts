@@ -4,8 +4,11 @@ export interface CartProduct {
   name: string;
   heroImage: string;
   price: number;
+  originalPrice: number;
+  discountPercent: number;
   stock: number;
   type: "watch" | "sunglasses" | "belt";
+  variantId?: string;
   waistSize?: number;
 }
 
@@ -18,5 +21,6 @@ export interface CartItem {
 export interface Cart {
   items: CartItem[];
   subtotal: number;
+  discount: number;
   itemCount: number;
 }

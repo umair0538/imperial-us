@@ -1,5 +1,6 @@
 import { catalogueClient } from "@/lib/supabase/catalogue";
 import type { Collection, Product } from "@/types/catalogue";
+import { getDiscountedPriceAmount } from "@/lib/utils/product-pricing";
 
 export type MediaRow = {
   kind: "image" | "video";
@@ -15,11 +16,11 @@ export type ProductRow = {
   description: string;
   product_type: Product["type"];
   price_amount: number;
+  discount_percent: number;
   hero_image: string;
-  stock: number;
   specifications: Record<string, string>;
   collections: { slug: string } | { slug: string }[];
-  product_variants: { id: string; waist_size: number; stock: number }[];
+  product_variants: { id: string; waist_size: number | null; stock: number }[];
   product_media: MediaRow[];
 };
 
@@ -60,8 +61,8 @@ export class CatalogueRepository {
         description, 
         product_type, 
         price_amount, 
+        discount_percent,
         hero_image, 
-        stock,
         specifications, 
         collections!inner(slug), 
         product_variants(id, waist_size, stock),
@@ -114,8 +115,8 @@ export class CatalogueRepository {
         description, 
         product_type, 
         price_amount, 
+        discount_percent,
         hero_image, 
-        stock,
         specifications, 
         collections!inner(slug), 
         product_variants(id, waist_size, stock),
@@ -153,8 +154,8 @@ export class CatalogueRepository {
         description, 
         product_type, 
         price_amount, 
+        discount_percent,
         hero_image, 
-        stock,
         specifications, 
         collections!inner(slug), 
         product_variants(id, waist_size, stock),
@@ -190,20 +191,29 @@ export class CatalogueRepository {
     }
 
     const media = [...row.product_media].sort((a, b) => a.position - b.position);
+    const discountedPriceAmount = getDiscountedPriceAmount(
+      row.price_amount,
+      row.discount_percent
+    );
     return {
       id: row.id, slug: row.slug, name: row.name, collection: collection.slug,
-      price: row.price_amount / 100, description: row.description, heroImage: row.hero_image,
+      price: discountedPriceAmount / 100,
+      originalPrice: row.price_amount / 100,
+      discountPercent: row.discount_percent,
+      description: row.description, heroImage: row.hero_image,
       type: row.product_type, specifications: row.specifications,
       images: media.filter((item) => item.kind === "image").map((item) => item.path),
       videos: media.filter((item) => item.kind === "video").map((item) => ({ src: item.path, thumbnail: item.thumbnail_path ?? "" })),
-      stock: row.stock,
       variants: (row.product_variants ?? [])
-        .map((variant: { id: string; waist_size: number; stock: number }) => ({
+        .map((variant: { id: string; waist_size: number | null; stock: number }) => ({
           id: variant.id,
-          waistSize: variant.waist_size,
+          waistSize: variant.waist_size ?? undefined,
           stock: variant.stock,
         }))
-        .sort((a: { waistSize: number }, b: { waistSize: number }) => a.waistSize - b.waistSize),
+        .sort((a: { waistSize?: number }, b: { waistSize?: number }) =>
+          (a.waistSize ?? Number.MIN_SAFE_INTEGER)
+            - (b.waistSize ?? Number.MIN_SAFE_INTEGER)
+        ),
     };
   }
 

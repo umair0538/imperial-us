@@ -28,11 +28,26 @@ NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=your-publishable-key
 NEXT_PUBLIC_SITE_URL=http://localhost:3000
 ```
 
-In Supabase Authentication settings, add `http://localhost:3000/auth/confirm` and the production equivalent (for example, `https://your-domain.com/auth/confirm`) to the allowed redirect URLs. Email confirmation may remain enabled; the confirmation link signs the user in and sends them to `/account`.
+In Supabase Authentication settings, add `http://localhost:3000/auth/confirm` and the production equivalent (for example, `https://your-domain.com/auth/confirm`) to the allowed redirect URLs. Email confirmation may remain enabled; the confirmation link signs the user in and sends them to `/account`. Password reset emails use the same callback and continue to `/reset-password`.
 
 ## Catalogue setup
 
 Run the SQL files in `supabase/migrations/` in filename order using the Supabase SQL Editor (or your normal migration workflow). The second migration seeds the four collections and all 12 products, including their existing public image and video paths. The storefront reads the catalogue from Supabase after these migrations are applied.
+
+Guest checkout requires the guest-order and guest-cart migrations and a server-only `SUPABASE_SECRET_KEY` (or legacy `SUPABASE_SERVICE_ROLE_KEY`) in `.env.local` and deployment settings. Never expose this key with a `NEXT_PUBLIC_` prefix. Guest cart contents are stored server-side and associated with a 30-day HttpOnly cookie; cart items merge into an account cart after login. Guest order confirmation emails are not sent yet; checkout displays the order reference after a successful purchase.
+
+## Vouchers
+
+Apply `supabase/migrations/20261225020000_add_vouchers.sql` before using checkout vouchers. Vouchers are currently provisioned in the Supabase SQL Editor; there is no voucher-management screen.
+
+```sql
+INSERT INTO public.vouchers (code, discount_percent, is_open, product_type, quantity)
+VALUES
+  ('STORE10', 10, true, NULL, 20),
+  ('BELT15', 15, false, 'belt', 3);
+```
+
+Voucher codes are case-insensitive at checkout. `quantity` is the total number of individual items the voucher can discount across all customers and orders; `quantity_used` is maintained automatically. Open vouchers apply store-wide. Closed vouchers require one `product_type` (`watch`, `sunglasses`, or `belt`). When eligible cart quantity exceeds the remaining voucher quantity, checkout discounts the highest-priced eligible units first. Set `is_active` to `false` to disable a code.
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 

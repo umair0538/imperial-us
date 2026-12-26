@@ -3,6 +3,13 @@
     background:var(--bg-primary);
 }
 
+@media(min-width:901px){
+.contentWidth:global(.container){
+    width:calc(100% - 48px);
+    max-width:none;
+}
+}
+
 .heading{
     text-align:center;
     margin-bottom:40px;

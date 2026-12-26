@@ -1,3 +1,9 @@
 .price {
     color: var(--gold);
 }
+
+.quantityError {
+    margin: 8px 0 0;
+    color: #b42318;
+    font-size: 0.8rem;
+}

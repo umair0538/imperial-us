@@ -1,17 +1,20 @@
 "use client";
 
+import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Trash2 } from "lucide-react";
 import QuantitySelector from "./QuantitySelector";
 import styles from "./CartItem.module.css";
+import type { ActionResult } from "../actions/update-item";
 import { CartProduct } from "../types/cart";
+import { formatPKR } from "@/lib/utils/format-pkr";
 
 interface CartItemProps {
   product: CartProduct;
   quantity: number;
-  onIncrease: () => void;
-  onDecrease: () => void;
+  onIncrease: () => Promise<ActionResult>;
+  onDecrease: () => Promise<ActionResult>;
   onRemove: () => void;
 }
 
@@ -22,8 +25,18 @@ export default function CartItem({
   onDecrease,
   onRemove,
 }: CartItemProps) {
+  const [quantityError, setQuantityError] = useState("");
   const price = product.price;
   const total = price * quantity;
+
+  async function handleQuantityUpdate(
+    update: () => Promise<ActionResult>
+  ) {
+    const result = await update();
+    setQuantityError(
+      result.success ? "" : result.message ?? "Unable to update cart."
+    );
+  }
 
   return (
     <div className="flex gap-4 border-b py-6 m-2">
@@ -61,22 +74,39 @@ export default function CartItem({
             </button>
           </div>
         </div>
-        <div className="flex justify-end mt-2">
-          <p className={`mt-1 text-sm m-0`}>
-            ${price.toFixed(2)}
-          </p>
+        <div className="mt-2 flex justify-end gap-2 text-sm">
+          {product.discountPercent > 0 && (
+            <span className="text-[var(--text-secondary)] line-through">
+              {formatPKR(product.originalPrice)}
+            </span>
+          )}
+          <span>
+            {formatPKR(price)}
+            {product.discountPercent > 0 && (
+              <span className="ml-1 text-green-600">
+                ({product.discountPercent}% off)
+              </span>
+            )}
+          </span>
         </div>
 
         <div className="mt-2 flex items-center justify-between">
-          <QuantitySelector
-            quantity={quantity}
-            onIncrease={onIncrease}
-            onDecrease={onDecrease}
-          />
+          <div>
+            <QuantitySelector
+              quantity={quantity}
+              onIncrease={() => handleQuantityUpdate(onIncrease)}
+              onDecrease={() => handleQuantityUpdate(onDecrease)}
+            />
+            {quantityError && (
+              <p className={styles.quantityError} role="alert">
+                {quantityError}
+              </p>
+            )}
+          </div>
 
           <div className="text-right">
             <p className={`mt-1 text-sm ${styles.price} m-0`}>
-              ${total.toFixed(2)}
+              {formatPKR(total)}
             </p>
           </div>
         </div>

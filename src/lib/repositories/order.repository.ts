@@ -1,8 +1,11 @@
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 import type { CartItem } from "@/features/cart/types/cart";
+import type { VoucherQuote } from "@/lib/services/voucher.service";
+import { getDiscountedPriceAmount } from "@/lib/utils/product-pricing";
 
 export interface CreateOrderParams {
-  userId: string;
+  userId: string | null;
   orderNumber: string;
   subtotal: number;
   shipping: number;
@@ -16,7 +19,9 @@ export interface CreateOrderParams {
 
 export class OrderRepository {
   static async createOrder(params: CreateOrderParams) {
-    const supabase = await createClient();
+    const supabase = params.userId === null
+      ? createAdminClient()
+      : await createClient();
 
     const { data, error } = await supabase
       .from("orders")
@@ -41,22 +46,66 @@ export class OrderRepository {
 
   static async createOrderItems(
     orderId: string,
-    cartItems: CartItem[]
+    cartItems: CartItem[],
+    userId: string | null,
+    voucherQuote?: VoucherQuote
   ) {
-    const supabase = await createClient();
+    const supabase = userId === null
+      ? createAdminClient()
+      : await createClient();
+
+    if (voucherQuote && Object.values(voucherQuote.allocations).some((quantity) => quantity > 0)) {
+      for (const [itemId, quantity] of Object.entries(voucherQuote.allocations)) {
+        if (!Number.isInteger(quantity) || quantity < 1) {
+          throw new Error(`Invalid voucher allocation for cart item ${itemId}.`);
+        }
+      }
+    }
 
     const items = cartItems.map((item) => {
-      const unitPrice = item.product.price;
+      const originalUnitPriceCents = Math.round(item.product.price * 100);
+      const discountedQuantity = voucherQuote?.allocations[item.id] ?? 0;
+
+      if (
+        !Number.isInteger(discountedQuantity)
+        || discountedQuantity < 0
+        || discountedQuantity > item.quantity
+      ) {
+        throw new Error(`Invalid voucher allocation for cart item ${item.id}.`);
+      }
+      const appliedVoucher = discountedQuantity > 0 ? voucherQuote ?? null : null;
+      if (discountedQuantity > 0 && appliedVoucher === null) {
+        throw new Error("Voucher allocation is missing its voucher details.");
+      }
+
+      const voucherDiscountCents = appliedVoucher
+        ? (
+          originalUnitPriceCents
+          - getDiscountedPriceAmount(
+            originalUnitPriceCents,
+            appliedVoucher.discountPercent
+          )
+        ) * discountedQuantity
+        : 0;
 
       return {
         order_id: orderId,
         product_id: item.product.id,
+        variant_id: item.product.variantId ?? null,
         product_name: item.product.name,
         image: item.product.heroImage,
         quantity: item.quantity,
-        unit_price: unitPrice,
-        total_price: unitPrice * item.quantity,
+        unit_price: originalUnitPriceCents / 100,
+        total_price: (
+          originalUnitPriceCents * item.quantity - voucherDiscountCents
+        ) / 100,
         waist_size: item.product.waistSize ?? null,
+        voucher_id: appliedVoucher?.voucherId ?? null,
+        voucher_original_unit_price: appliedVoucher
+          ? originalUnitPriceCents / 100
+          : null,
+        voucher_quantity: discountedQuantity,
+        voucher_discount_amount: voucherDiscountCents / 100,
       };
     });
 
@@ -64,6 +113,27 @@ export class OrderRepository {
       .from("order_items")
       .insert(items)
       .select();
+  }
+
+  static async consumeVoucher(voucherId: string, orderId: string, userId: string | null) {
+    const supabase = userId === null
+      ? createAdminClient()
+      : await createClient();
+
+    return supabase.rpc("consume_voucher_for_order", {
+      p_voucher_id: voucherId,
+      p_order_id: orderId,
+    });
+  }
+
+  static async discardUnredeemedOrder(orderId: string, userId: string | null) {
+    const supabase = userId === null
+      ? createAdminClient()
+      : await createClient();
+
+    return supabase.rpc("discard_unredeemed_order", {
+      p_order_id: orderId,
+    });
   }
 
   static async findByUser(userId: string) {
@@ -112,13 +182,17 @@ export class OrderRepository {
     status,
     title,
     description,
+    userId,
   }: {
     orderId: string;
     status: string;
     title: string;
     description?: string;
+    userId: string | null;
   }) {
-    const supabase = await createClient();
+    const supabase = userId === null
+      ? createAdminClient()
+      : await createClient();
 
     return supabase
       .from("order_events")

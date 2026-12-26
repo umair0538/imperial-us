@@ -6,6 +6,8 @@ import Navbar from "@/components/Navbar/Navbar";
 import Footer from "@/components/layout/Footer";
 import { Analytics } from "@vercel/analytics/next";
 import QueryProvider from "@/providers/QueryProvider";
+import { CartDrawerProvider } from "@/features/cart/context/CartDrawerContext";
+import CartDrawer from "@/features/cart/components/CartDrawer";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -69,8 +71,11 @@ export default function RootLayout({
         </noscript>
         <QueryProvider>
           <Analytics />
-          <Navbar />
-          {children}
+          <CartDrawerProvider>
+            <Navbar />
+            <CartDrawer />
+            {children}
+          </CartDrawerProvider>
           <Footer />
         </QueryProvider>
         <Script id="google-tag-manager" strategy="afterInteractive">

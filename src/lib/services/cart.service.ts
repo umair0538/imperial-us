@@ -1,4 +1,4 @@
-import { CartRepository } from "@/lib/repositories/cart.repository";
+import { CartRepository, type CartOwner } from "@/lib/repositories/cart.repository";
 import type { Cart } from "@/features/cart/types/cart";
 
 export interface ServiceResult<T = unknown> {
@@ -9,11 +9,11 @@ export interface ServiceResult<T = unknown> {
 
 export class CartService {
   /**
-   * Returns the current user's cart
+   * Returns the current account or guest cart.
    */
-  static async getCart(userId: string): Promise<ServiceResult<Cart>> {
+  static async getCart(owner: CartOwner): Promise<ServiceResult<Cart>> {
     try {
-      const cart = await CartRepository.getCart(userId);
+      const cart = await CartRepository.getCart(owner);
 
       return {
         success: true,
@@ -34,7 +34,7 @@ export class CartService {
    * If already exists, increment quantity.
    */
   static async addItem(
-    userId: string,
+    owner: CartOwner,
     productId: string,
     waistSize?: number,
     quantity = 1
@@ -58,32 +58,48 @@ export class CartService {
       }
 
       const selectedWaistSize = productType === "belt" ? waistSize! : null;
-      const stock = selectedWaistSize === null
-        ? null
-        : await CartRepository.getVariantStock(productId, selectedWaistSize);
-
-      if (selectedWaistSize !== null && stock === null) {
-        return { success: false, message: "That waist size is unavailable." };
+      const variant = await CartRepository.getProductVariant(
+        productId,
+        selectedWaistSize
+      );
+      if (!variant) {
+        return {
+          success: false,
+          message: selectedWaistSize === null
+            ? "This product has no stock variant."
+            : "That waist size is unavailable.",
+        };
+      }
+      if (variant.stock < quantity) {
+        return {
+          success: false,
+          message: selectedWaistSize === null
+            ? `Only ${variant.stock} available.`
+            : `Only ${variant.stock} available in waist size ${selectedWaistSize}.`,
+        };
       }
 
       const existing = await CartRepository.getCartItem(
-        userId,
+        owner,
         productId,
         selectedWaistSize
       );
 
       if (existing) {
-        if (stock !== null && existing.quantity + quantity > stock) {
+        if (existing.quantity + quantity > variant.stock) {
           return {
             success: false,
-            message: `Only ${stock} available in waist size ${selectedWaistSize}.`,
+            message: selectedWaistSize === null
+              ? `Only ${variant.stock} available.`
+              : `Only ${variant.stock} available in waist size ${selectedWaistSize}.`,
           };
         }
 
         const updated = await CartRepository.updateQuantity(
           existing.id,
           existing.quantity + quantity,
-          userId
+          owner,
+          variant.id
         );
 
         return {
@@ -93,11 +109,13 @@ export class CartService {
       }
 
       const created = await CartRepository.addItem({
-        user_id: userId,
+        user_id: owner.userId ?? null,
+        guest_cart_id: owner.guestCartId ?? null,
         product_id: productId,
+        variant_id: variant.id,
         quantity,
         waist_size: selectedWaistSize,
-      });
+      }, owner);
 
       return {
         success: true,
@@ -108,7 +126,13 @@ export class CartService {
 
       return {
         success: false,
-        message: "Unable to add item to cart.",
+        message: process.env.NODE_ENV === "development"
+          && error
+          && typeof error === "object"
+          && "message" in error
+          && typeof error.message === "string"
+          ? error.message
+          : "Unable to add item to cart.",
       };
     }
   }
@@ -117,41 +141,45 @@ export class CartService {
    * Update quantity.
    */
   static async updateQuantity(
-    userId: string,
+    owner: CartOwner,
     cartItemId: string,
     quantity: number
   ): Promise<ServiceResult> {
     try {
       if (quantity <= 0) {
-        await CartRepository.removeItem(cartItemId, userId);
+        await CartRepository.removeItem(cartItemId, owner);
 
         return {
           success: true,
         };
       }
 
-      const cartItem = await CartRepository.getCartItemById(cartItemId, userId);
+      const cartItem = await CartRepository.getCartItemById(cartItemId, owner);
       if (!cartItem) {
         return { success: false, message: "Cart item not found." };
       }
 
-      if (cartItem.waist_size !== null) {
-        const stock = await CartRepository.getVariantStock(
-          cartItem.product_id,
-          cartItem.waist_size
-        );
-        if (stock === null || quantity > stock) {
-          return {
-            success: false,
-            message: `Only ${stock ?? 0} available in waist size ${cartItem.waist_size}.`,
-          };
-        }
+      if (!cartItem.variant_id) {
+        return {
+          success: false,
+          message: "Please remove and re-add this item to refresh its stock variant.",
+        };
+      }
+
+      const stock = await CartRepository.getVariantStock(cartItem.variant_id);
+      if (stock === null || quantity > stock) {
+        return {
+          success: false,
+          message: cartItem.waist_size === null
+            ? `Only ${stock ?? 0} available.`
+            : `Only ${stock ?? 0} available in waist size ${cartItem.waist_size}.`,
+        };
       }
 
       const item = await CartRepository.updateQuantity(
         cartItemId,
         quantity,
-        userId
+        owner
       );
 
       return {
@@ -172,11 +200,11 @@ export class CartService {
    * Remove item.
    */
   static async removeItem(
-    userId: string,
+    owner: CartOwner,
     cartItemId: string
   ): Promise<ServiceResult<void>> {
     try {
-      await CartRepository.removeItem(cartItemId, userId);
+      await CartRepository.removeItem(cartItemId, owner);
 
       return {
         success: true,
@@ -195,10 +223,10 @@ export class CartService {
    * Empty cart.
    */
   static async clearCart(
-    userId: string
+    owner: CartOwner
   ): Promise<ServiceResult<void>> {
     try {
-      await CartRepository.clearCart(userId);
+      await CartRepository.clearCart(owner);
 
       return {
         success: true,

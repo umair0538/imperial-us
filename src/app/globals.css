@@ -17,8 +17,15 @@
   --shadow:0 20px 60px rgba(0,0,0,.45);
   --transition:.35s ease;
   --container:1400px;
+  --announcement-height:36px;
   --primary-border-color: #E8E5DF;
   --secondary-border-color: #DCD7CE;
+}
+
+@media (max-width:640px) {
+  :root {
+    --announcement-height:48px;
+  }
 }
 
 html{

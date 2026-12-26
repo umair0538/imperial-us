@@ -65,7 +65,9 @@ export class AccountRepository {
                   profile.phone,
 
           })
-          .eq("id", userId);
+          .eq("id", userId)
+          .select("id")
+          .maybeSingle();
 
   }
 }

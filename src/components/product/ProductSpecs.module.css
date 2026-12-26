@@ -1,18 +1,18 @@
 .section {
-  padding: 96px 0 40px;
+  padding: 0 0 40px;
   background: var(--bg-primary);
 }
 
 .heading {
-  text-align: center;
+  text-align: left;
   max-width: 100%;
-  margin: 0 auto 24px;
+  margin: 0 0 24px;
 }
 
 .heading h2 {
   margin: 0 0 20px;
   font-family: var(--font-heading);
-  font-size: clamp(2.5rem, 5vw, 3.75rem);
+  font-size: clamp(2rem, 4vw, 3rem);
   line-height: 1.1;
   font-weight: 500;
   color: var(--text-primary);
@@ -21,13 +21,13 @@
 .heading p {
   color: var(--text-primary);
   line-height: 1.6;
-  font-size: 1.1rem;
-  margin: 0 auto 28px;
+  font-size: 1rem;
+  margin: 0 0 28px;
 }
 
 .table {
-  width: 50%;
-  margin: 0 auto;
+  width: 90%;
+  margin: 0;
   border-top: 1px solid var(--border);
 }
 

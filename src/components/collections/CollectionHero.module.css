@@ -1,6 +1,6 @@
 .hero {
     position: relative;
-    margin-top: 88px;
+    margin-top: 64px;
     min-height: 65vh;
     overflow: hidden;
     background: #111;
@@ -14,5 +14,11 @@
     .hero {
         min-height: 0;
         aspect-ratio: 1774 / 887;
+    }
+}
+
+@media (max-width: 640px) {
+    .hero {
+        margin-top: 56px;
     }
 }

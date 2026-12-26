@@ -1,6 +1,6 @@
 "use client";
 
-import { User } from "lucide-react";
+import Link from "next/link";
 
 import type { UserProfile } from "../types/profile";
 
@@ -15,24 +15,7 @@ export default function ProfileCard({
     <section className="rounded-xl border p-8">
 
       <div className="flex flex-col items-center">
-
-        <div
-          className="
-            flex
-            h-24
-            w-24
-            items-center
-            justify-center
-            rounded-full
-            border
-          "
-        >
-          <User
-            size={42}
-          />
-        </div>
-
-        <h2 className="mt-6 text-2xl font-serif">
+        <h2 className="text-2xl font-serif">
           {profile.first_name} {profile.last_name}
         </h2>
 
@@ -69,20 +52,24 @@ export default function ProfileCard({
 
       </div>
 
-      <button
+      <Link
+        href="/account/profile"
         className="
+          block
           mt-8
           w-full
           rounded-lg
           border
           px-5
           py-3
+          text-center
+          no-underline
           transition
           hover:[background-color:var(--gold)]
         "
       >
         Edit Profile
-      </button>
+      </Link>
 
     </section>
   );

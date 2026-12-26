@@ -1,8 +1,8 @@
 "use server";
 
 import { invalidateCartCache } from "@/lib/cache";
-import { createClient } from "@/lib/supabase/server";
 import { CartService } from "@/lib/services/cart.service";
+import { getCartOwner } from "../server/cart-session";
 
 export interface AddToCartInput {
   productId: string;
@@ -20,22 +20,11 @@ export async function addToCart(
   input: AddToCartInput
 ): Promise<ActionResult> {
   try {
-    const supabase = await createClient();
-
-    const {
-      data: { user },
-      error: authError,
-    } = await supabase.auth.getUser();
-
-    if (authError || !user) {
-      return {
-        success: false,
-        message: "Please login to continue.",
-      };
-    }
+    const owner = await getCartOwner(true);
+    if (!owner) throw new Error("Unable to create cart session.");
 
     const result = await CartService.addItem(
-      user.id,
+      owner,
       input.productId,
       input.waistSize,
       input.quantity ?? 1

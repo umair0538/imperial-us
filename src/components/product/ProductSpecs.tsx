@@ -116,39 +116,35 @@ export default function ProductSpecs({ product }: Props) {
 
   return (
     <section className={styles.section}>
-      <div className="container">
+      <motion.div
+        className={styles.heading}
+        initial={{ opacity: 0, y: 40 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true }}
+      >
+        <h2>Technical Details</h2>
 
-        <motion.div
-          className={styles.heading}
-          initial={{ opacity: 0, y: 40 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-        >
-          <h2>Technical Details</h2>
+        <p>
+          Every Imperial US {product.type} is designed with precision,
+          durability, and timeless craftsmanship.
+        </p>
+      </motion.div>
 
-          <p>
-            Every Imperial US {product.type} is designed with precision,
-            durability, and timeless craftsmanship.
-          </p>
-        </motion.div>
-
-        <div className={styles.table}>
-          {specs.map((spec) => (
-            <div
-              key={spec.label}
-              className={styles.row}
-            >
-              <div className={styles.label}>
-                {spec.label}
-              </div>
-
-              <div className={styles.value}>
-                {spec.value}
-              </div>
+      <div className={styles.table}>
+        {specs.map((spec) => (
+          <div
+            key={spec.label}
+            className={styles.row}
+          >
+            <div className={styles.label}>
+              {spec.label}
             </div>
-          ))}
-        </div>
 
+            <div className={styles.value}>
+              {spec.value}
+            </div>
+          </div>
+        ))}
       </div>
     </section>
   );

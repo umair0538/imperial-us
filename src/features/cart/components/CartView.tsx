@@ -10,9 +10,11 @@ export default function CartView() {
   const {
     cart,
     subtotal,
+    discount,
     updateQuantity,
     removeItem,
     isLoading,
+    isError,
   } = useCart();
 
   if (isLoading) {
@@ -20,6 +22,14 @@ export default function CartView() {
       <div className="py-24 text-center">
         Loading cart...
       </div>
+    );
+  }
+
+  if (isError) {
+    return (
+      <p className="py-24 text-center" role="alert">
+        Unable to load your cart. Please try again.
+      </p>
     );
   }
 
@@ -65,6 +75,8 @@ export default function CartView() {
 
         <CartSummary
           subtotal={subtotal}
+          discount={discount}
+          showCartButton={false}
         />
 
       </aside>

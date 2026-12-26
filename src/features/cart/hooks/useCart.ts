@@ -5,23 +5,41 @@ import {
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query";
+import { useEffect, useRef } from "react";
+import { usePathname } from "next/navigation";
 
 import { loadCart } from "../actions/load-cart";
 import { addToCart } from "../actions/add-to-cart";
 import { updateCartItem } from "../actions/update-item";
 import { removeCartItem } from "../actions/remove-item";
 import { clearCart } from "../actions/clear-cart";
-import { CartItem as CartItemType, Cart } from "../types/cart";
+import { Cart } from "../types/cart";
 
-const emptyCart: Cart = { items: [], subtotal: 0, itemCount: 0 };
+const emptyCart: Cart = { items: [], subtotal: 0, discount: 0, itemCount: 0 };
 
 export function useCart() {
   const queryClient = useQueryClient();
+  const pathname = usePathname();
+  const previousPathname = useRef(pathname);
+
+  useEffect(() => {
+    const cameFromAuthPage =
+      previousPathname.current === "/login"
+      || previousPathname.current === "/signup";
+    const isAuthPage = pathname === "/login" || pathname === "/signup";
+
+    if (cameFromAuthPage && !isAuthPage) {
+      void queryClient.invalidateQueries({ queryKey: ["cart"] });
+    }
+
+    previousPathname.current = pathname;
+  }, [pathname, queryClient]);
 
   // Load cart
   const {
     data: cart = emptyCart,
     isLoading,
+    isError,
   } = useQuery({
     queryKey: ["cart"],
     queryFn: loadCart,
@@ -35,11 +53,9 @@ export function useCart() {
   const addMutation = useMutation({
     mutationFn: addToCart,
 
-    onSuccess: () => {
-      queryClient.invalidateQueries({
+    onSuccess: () => queryClient.invalidateQueries({
         queryKey: ["cart"],
-      });
-    },
+      }),
   });
 
   // ----------------------------
@@ -85,19 +101,23 @@ export function useCart() {
   });
 
   let subtotal = 0;
+  let discount = 0;
   let itemCount = 0;
 
   if (cart.items) {
-    cart.items.map((item: CartItemType) => (
-      subtotal += item.product.price * item.quantity,
-      itemCount += item.quantity
-    ));
+    for (const item of cart.items) {
+      subtotal += item.product.originalPrice * item.quantity;
+      discount +=
+        (item.product.originalPrice - item.product.price) * item.quantity;
+      itemCount += item.quantity;
+    }
   }
 
   return {
     cart,
 
     isLoading,
+    isError,
 
     addItem: addMutation.mutateAsync,
 
@@ -116,7 +136,7 @@ export function useCart() {
     isClearing: clearMutation.isPending,
 
     subtotal: subtotal,
-
+    discount,
     itemCount: itemCount,
   };
 }

@@ -2,7 +2,6 @@
 
 import ProfileCard from "./ProfileCard";
 import RecentOrders from "./RecentOrders";
-import QuickActions from "./QuickActions";
 import { useAccount } from "../hooks/useAccount";
 import { UserProfile } from "../types/profile";
 
@@ -58,8 +57,6 @@ export default function Dashboard() {
       <RecentOrders
         orders={dashboard.recentOrders}
       />
-
-      <QuickActions />
 
     </div>
   );

@@ -235,6 +235,22 @@
     line-height: 1.4;
 
     font-weight: 500;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.originalPrice {
+    color: var(--text-secondary);
+    font-size: .9em;
+    text-decoration: line-through;
+}
+
+.discountBadge {
+    color: #16803c;
+    font-size: .8em;
+    font-weight: 600;
 }
 
 

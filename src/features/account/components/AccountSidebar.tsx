@@ -1,14 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { useState } from "react";
+import { createClient } from "@/lib/supabase/client";
 
 import {
   LayoutDashboard,
   ShoppingBag,
   User,
   MapPin,
-  ShieldCheck,
   LogOut,
 } from "lucide-react";
 
@@ -33,15 +34,35 @@ const menu = [
     href: "/account/addresses",
     icon: MapPin,
   },
-  {
-    title: "Warranty",
-    href: "/account/warranty",
-    icon: ShieldCheck,
-  },
 ];
 
 export default function AccountSidebar() {
   const pathname = usePathname();
+  const router = useRouter();
+  const [logoutError, setLogoutError] = useState("");
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
+
+  async function handleLogout() {
+    setLogoutError("");
+    setIsLoggingOut(true);
+
+    try {
+      const supabase = createClient();
+      const { error } = await supabase.auth.signOut();
+
+      if (error) {
+        setLogoutError("Unable to log out. Please try again.");
+        return;
+      }
+
+      router.replace("/");
+      router.refresh();
+    } catch {
+      setLogoutError("Unable to log out. Check your connection and try again.");
+    } finally {
+      setIsLoggingOut(false);
+    }
+  }
 
   return (
     <aside className="sticky top-24 h-fit rounded-xl border p-6">
@@ -84,6 +105,9 @@ export default function AccountSidebar() {
       <div className="mt-10 border-t pt-6">
 
         <button
+          type="button"
+          onClick={handleLogout}
+          disabled={isLoggingOut}
           className="
             flex
             w-full
@@ -95,13 +119,20 @@ export default function AccountSidebar() {
             text-red-400
             transition
             hover:bg-red-500/10
+            disabled:cursor-wait
+            disabled:opacity-60
           "
         >
           <LogOut size={18} />
 
-          Logout
+          {isLoggingOut ? "Logging out..." : "Logout"}
         </button>
 
+        {logoutError && (
+          <p className="mt-3 text-sm text-red-400" role="alert">
+            {logoutError}
+          </p>
+        )}
       </div>
 
     </aside>

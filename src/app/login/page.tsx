@@ -13,9 +13,9 @@ export const metadata: Metadata = {
 export default async function LoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string }>;
+  searchParams: Promise<{ error?: string; next?: string | string[] }>;
 }) {
-  const { error } = await searchParams;
+  const { error, next } = await searchParams;
 
   return (
     <main className={styles.page}>
@@ -23,10 +23,13 @@ export default async function LoginPage({
         <span className={styles.eyebrow}>Imperial US</span>
         <h1 id="login-title">Welcome back</h1>
         <p>Sign in to manage your account and share product reviews.</p>
+        {error === "password-reset" && (
+          <p className={styles.notice} role="alert">Your password reset link is invalid or has expired. Please request a new one.</p>
+        )}
         {error === "confirmation" && (
           <p className={styles.notice} role="alert">Your confirmation link is invalid or has expired. Please sign in or create a new account.</p>
         )}
-        <AuthForm mode="login" />
+        <AuthForm mode="login" next={typeof next === "string" ? next : undefined} />
       </section>
     </main>
   );

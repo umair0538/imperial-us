@@ -4,12 +4,15 @@ import Link from "next/link";
 import Image from "next/image";
 import { useRef, useState } from "react";
 import styles from "./ProductCard.module.css";
+import { formatPKR } from "@/lib/utils/format-pkr";
 
 export interface ProductCardProduct {
     id: string;
     name: string;
     slug: string;
     price: number;
+    originalPrice: number;
+    discountPercent: number;
     heroImage?: string;
     images: string[];
 }
@@ -134,6 +137,19 @@ export default function ProductCard({
                     {product.name}
                 </Link>
 
+                <p className={styles.price}>
+                    {product.discountPercent > 0 && (
+                        <span className={styles.originalPrice}>
+                            {formatPKR(product.originalPrice)}
+                        </span>
+                    )}
+                    <span>{formatPKR(product.price)}</span>
+                    {product.discountPercent > 0 && (
+                        <span className={styles.discountBadge}>
+                            {product.discountPercent}% off
+                        </span>
+                    )}
+                </p>
             </div>
 
         </article>

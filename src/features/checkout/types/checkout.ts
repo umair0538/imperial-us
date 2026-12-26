@@ -13,6 +13,11 @@ export interface ShippingAddress {
   country: string;
 }
 
+export interface BuyNowSelection {
+  productSlug: string;
+  waistSize?: number;
+}
+
 export interface CheckoutItem {
   productId: string;
   name: string;

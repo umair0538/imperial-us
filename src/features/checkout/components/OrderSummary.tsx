@@ -3,6 +3,7 @@
 import Image from "next/image";
 import PlaceOrderButton from "./PlaceOrderButton";
 import type { CartItem } from "@/features/cart/types/cart";
+import { formatPKR } from "@/lib/utils/format-pkr";
 
 interface Items {
   items: CartItem[];
@@ -78,9 +79,16 @@ export default function OrderSummary({
 
               </div>
 
-              <p className="font-medium">
-                ${(price * item.quantity).toFixed(2)}
-              </p>
+              <div className="flex flex-col items-end font-medium">
+                {item.product.discountPercent > 0 && (
+                  <span className="text-sm text-[var(--text-secondary)] line-through">
+                    {formatPKR(item.product.originalPrice * item.quantity)}
+                  </span>
+                )}
+                <span>
+                  {formatPKR(price * item.quantity)}
+                </span>
+              </div>
 
             </div>
           );
@@ -125,7 +133,7 @@ export default function OrderSummary({
         <span>Total</span>
 
         <span>
-          ${total.toFixed(2)}
+          {formatPKR(total)}
         </span>
 
       </div>
@@ -150,7 +158,7 @@ function Row({
   return (
     <div className={`flex justify-between ${className ?? ""}`}>
       <span>{label}</span>
-      <span>${value.toFixed(2)}</span>
+      <span>{formatPKR(value)}</span>
     </div>
   );
 }

@@ -44,12 +44,14 @@ export default function ShippingAddressForm({
         <Input
           label="Email"
           type="email"
+          required
           error={errors.email?.message}
           {...register("email")}
         />
 
         <Input
           label="Phone"
+          required
           error={errors.phone?.message}
           {...register("phone")}
         />

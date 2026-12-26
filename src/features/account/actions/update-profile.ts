@@ -40,10 +40,25 @@ export async function updateProfile(data: unknown) {
 
     }
 
-    await AccountService.updateProfile(
+    const { data: updatedProfile, error: updateError } = await AccountService.updateProfile(
         user.id,
         parsed.data
     );
+
+    if (updateError) {
+        console.error("Unable to update profile:", updateError);
+        return {
+            success: false,
+            message: "Unable to update your profile. Please try again.",
+        };
+    }
+
+    if (!updatedProfile) {
+        return {
+            success: false,
+            message: "Your profile could not be found. Please refresh and try again.",
+        };
+    }
 
     revalidatePath("/account");
 

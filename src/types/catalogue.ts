@@ -4,19 +4,20 @@ export interface Product {
   name: string;
   collection: string;
   price: number;
+  originalPrice: number;
+  discountPercent: number;
   description: string;
   images: string[];
   videos: { src: string; thumbnail: string }[];
   heroImage: string;
   type: "watch" | "sunglasses" | "belt";
   specifications: Record<string, string>;
-  stock: number;
   variants: ProductVariant[];
 }
 
 export interface ProductVariant {
   id: string;
-  waistSize: number;
+  waistSize?: number;
   stock: number;
 }
 
