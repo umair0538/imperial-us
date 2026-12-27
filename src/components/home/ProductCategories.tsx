@@ -13,11 +13,6 @@ const categories = [
         href: "/products/list/watch",
         image: "/images/collections/signature/regent.png",
     },
-    {
-        name: "Sunglasses",
-        href: "/products/list/sunglasses",
-        image: "/images/collections/classic/vanguard.png",
-    },
 ];
 
 export default function ProductCategories() {

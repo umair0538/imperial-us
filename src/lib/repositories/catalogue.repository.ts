@@ -13,6 +13,7 @@ export type ProductRow = {
   id: string;
   slug: string;
   name: string;
+  subtitle: string | null;
   description: string;
   product_type: Product["type"];
   price_amount: number;
@@ -58,6 +59,7 @@ export class CatalogueRepository {
         id, 
         slug, 
         name, 
+        subtitle,
         description, 
         product_type, 
         price_amount, 
@@ -112,6 +114,7 @@ export class CatalogueRepository {
         id, 
         slug, 
         name, 
+        subtitle,
         description, 
         product_type, 
         price_amount, 
@@ -151,6 +154,7 @@ export class CatalogueRepository {
         id, 
         slug, 
         name, 
+        subtitle,
         description, 
         product_type, 
         price_amount, 
@@ -196,7 +200,8 @@ export class CatalogueRepository {
       row.discount_percent
     );
     return {
-      id: row.id, slug: row.slug, name: row.name, collection: collection.slug,
+      id: row.id, slug: row.slug, name: row.name, subtitle: row.subtitle,
+      collection: collection.slug,
       price: discountedPriceAmount / 100,
       originalPrice: row.price_amount / 100,
       discountPercent: row.discount_percent,

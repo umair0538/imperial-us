@@ -7,7 +7,6 @@ import styles from "./Navbar.module.css";
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
-import CartButton from "@/features/cart/components/CartButton";
 import UserMenu from "@/components/auth/UserMenu";
 
 export default function Navbar() {
@@ -15,6 +14,7 @@ export default function Navbar() {
     const [scrolled, setScrolled] = useState(false);
     const [menuOpen, setMenuOpen] = useState(false);
     const isHomeAtTop = pathname === "/" && !scrolled;
+    const isTeal = !scrolled && !isHomeAtTop;
 
     useEffect(() => {
         const onScroll = () => setScrolled(window.scrollY > 0);
@@ -67,7 +67,8 @@ export default function Navbar() {
                     onClick={() => setMenuOpen(false)}
                 >
                     <Image
-                        src="/crown.png"
+                        src={isTeal ? "/white-crown.png" : "/crown.png"}
+                        className={isTeal ? styles.whiteLogo : styles.brownLogo}
                         alt="Imperial US crown"
                         width={68}
                         height={51}
@@ -76,7 +77,6 @@ export default function Navbar() {
                 </Link>
 
                 <div className={styles.rightControls}>
-                    <CartButton />
                     <UserMenu />
                 </div>
 
@@ -88,10 +88,17 @@ export default function Navbar() {
                     role="region"
                     aria-label="Store announcements"
                 >
-                    <span>Free shipping throughout Pakistan</span>
-                    <span className={styles.announcementSeparator} aria-hidden="true">•</span>
-                    <span>Cash on Delivery</span>
-                    <span className={styles.announcementSeparator} aria-hidden="true">•</span>
+                    <div className={styles.announcementFirstLine}>
+                        <span>Free shipping throughout Pakistan</span>
+                        <span className={styles.announcementSeparator} aria-hidden="true">•</span>
+                        <span>Cash on Delivery</span>
+                    </div>
+                    <span
+                        className={`${styles.announcementSeparator} ${styles.announcementDesktopOnly}`}
+                        aria-hidden="true"
+                    >
+                        •
+                    </span>
                     <span>Launch discount: 50% flat</span>
                 </div>
             )}

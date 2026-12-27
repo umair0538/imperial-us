@@ -28,6 +28,9 @@ export const metadata: Metadata = {
   },
   description:
     "Shop men's watches, sunglasses, and leather belts in Pakistan. Discover premium accessories for personal style and thoughtful gifting.",
+  icons: {
+    icon: "/crown.png",
+  },
   openGraph: {
     type: "website",
     siteName: "Imperial US",

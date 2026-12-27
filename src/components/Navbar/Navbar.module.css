@@ -92,6 +92,12 @@
     font-size: 1rem;
 }
 
+.announcementFirstLine {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
 
 /* ============================= */
 /* LEFT */
@@ -513,7 +519,11 @@
         letter-spacing: .02em;
     }
 
-    .announcementSeparator {
+    .announcementFirstLine {
+        gap: 8px;
+    }
+
+    .announcementDesktopOnly {
         display: none;
     }
 
@@ -532,5 +542,10 @@
 
     .rightControls {
         gap: 12px;
+    }
+
+    .logo img.brownLogo,
+    .logo img.whiteLogo {
+        width: 48px;
     }
 }

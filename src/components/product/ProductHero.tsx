@@ -2,12 +2,11 @@
 
 import { useRef, useState } from "react";
 import Image from "next/image";
-import { FaCheck, FaWhatsapp } from "react-icons/fa";
+import { FaCheck } from "react-icons/fa";
 import {
   ChevronLeft,
   ChevronRight,
   PackageCheck,
-  ShoppingBag,
   Truck,
   Zap,
 } from "lucide-react";
@@ -18,7 +17,6 @@ import ProductSpecs from "./ProductSpecs";
 import type { Product } from "@/types/catalogue";
 import { getWhatsAppOrderLink } from "@/lib/utils/whatsapp";
 import { useCart } from "@/features/cart/hooks/useCart";
-import { useCartDrawer } from "@/features/cart/context/CartDrawerContext";
 import CheckoutChoiceDialog from "@/features/checkout/components/CheckoutChoiceDialog";
 import { formatPKR } from "@/lib/utils/format-pkr";
 
@@ -78,8 +76,7 @@ export default function ProductHero({
   const [checkoutChoiceUrl, setCheckoutChoiceUrl] = useState("");
   const [showCheckoutChoice, setShowCheckoutChoice] = useState(false);
   const waistSizeRef = useRef<HTMLFieldSetElement>(null);
-  const { addItem, isAdding } = useCart();
-  const { openCart } = useCartDrawer();
+  const { isAdding } = useCart();
   const requiresWaistSize = product.type === "belt";
   const selectedVariant = requiresWaistSize
     ? product.variants.find(
@@ -124,22 +121,6 @@ export default function ProductHero({
 
     setWaistSizeError("");
     return true;
-  }
-
-  async function handleAddToCart() {
-    if (!validatePurchaseSelection()) return;
-
-    const result = await addItem({
-      productId: product.id,
-      waistSize: requiresWaistSize ? selectedWaistSize ?? undefined : undefined,
-    });
-    if (result.success) {
-      setCartMessage("");
-      openCart();
-      return;
-    }
-
-    setCartMessage(result.message ?? "Unable to add this size to your cart.");
   }
 
   function handleBuyNow() {
@@ -227,7 +208,11 @@ export default function ProductHero({
         <div className={styles.gallery}>
           <div className={styles.mainImage}>
             <div
-              className={styles.galleryTrack}
+              className={`${styles.galleryTrack} ${
+                galleryItems[activeGalleryIndex]?.type === "video"
+                  ? styles.videoGalleryTrack
+                  : ""
+              }`}
               ref={galleryTrackRef}
               onScroll={updateActiveGallerySlide}
               role="region"
@@ -235,7 +220,9 @@ export default function ProductHero({
             >
               {galleryItems.map((item, index) => (
                 <div
-                  className={styles.gallerySlide}
+                  className={`${styles.gallerySlide} ${
+                    item.type === "video" ? styles.videoSlide : ""
+                  }`}
                   key={`${item.type}-${index}-${item.src}`}
                 >
                   {item.type === "image" ? (
@@ -303,6 +290,9 @@ export default function ProductHero({
         {/* RIGHT COLUMN */}
         <div className={styles.info}>
           <h1>{product.name}</h1>
+          {product.subtitle && (
+            <p className={styles.subtitle}>{product.subtitle}</p>
+          )}
 
           <p className={styles.price}>
             {product.discountPercent > 0 && (
@@ -420,33 +410,21 @@ export default function ProductHero({
               Buy Now
             </button>
 
-            <button
-              type="button"
-              className={`${styles.button} ${styles.cartButton}`}
-              disabled={
-                isAdding
-                || (requiresWaistSize
-                  ? Boolean(selectedVariant && selectedVariant.stock < 1)
-                  : isNonBeltOutOfStock)
-              }
-              onClick={handleAddToCart}
-            >
-              <ShoppingBag />
-              {isAdding
-                ? "Adding..."
-                : isNonBeltOutOfStock
-                  ? "Out of Stock"
-                  : "Add to Cart"}
-            </button>
-
             <a
               href={whatsappLink}
               target="_blank"
               rel="noopener noreferrer"
               className={`${styles.button} ${styles.whatsappButton}`}
             >
-              <FaWhatsapp />
-              Message on WhatsApp
+              <Image
+                src="/whatsapp.svg"
+                alt=""
+                width={24}
+                height={24}
+                unoptimized
+                className={styles.whatsappIcon}
+              />
+              Need help? Ask on WhatsApp
             </a>
 
           </div>
