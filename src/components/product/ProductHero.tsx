@@ -85,6 +85,11 @@ export default function ProductHero({
     : product.variants.find((variant) => variant.waistSize === undefined);
   const isNonBeltOutOfStock = !requiresWaistSize
     && (!selectedVariant || selectedVariant.stock < 1);
+  const isBuyNowDisabled =
+    isAdding
+    || (requiresWaistSize
+      ? Boolean(selectedVariant && selectedVariant.stock < 1)
+      : isNonBeltOutOfStock);
   const waistSizeVariants = product.variants.filter(
     (variant): variant is (typeof product.variants)[number] & { waistSize: number } =>
       variant.waistSize !== undefined
@@ -398,12 +403,7 @@ export default function ProductHero({
             <button
               type="button"
               className={`${styles.button} ${styles.buyNowButton}`}
-              disabled={
-                isAdding
-                || (requiresWaistSize
-                  ? Boolean(selectedVariant && selectedVariant.stock < 1)
-                  : isNonBeltOutOfStock)
-              }
+              disabled={isBuyNowDisabled}
               onClick={handleBuyNow}
             >
               <Zap />
@@ -455,6 +455,16 @@ export default function ProductHero({
         <div className={styles.technicalDetails}>
           <ProductSpecs product={product} />
         </div>
+      </div>
+      <div className={styles.mobileStickyBuyNow}>
+        <button
+          type="button"
+          className={styles.mobileStickyBuyNowButton}
+          disabled={isBuyNowDisabled}
+          onClick={handleBuyNow}
+        >
+          Buy Now {formatPKR(product.price)}
+        </button>
       </div>
     </section>
   );
