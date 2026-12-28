@@ -30,6 +30,14 @@ NEXT_PUBLIC_SITE_URL=http://localhost:3000
 
 In Supabase Authentication settings, add `http://localhost:3000/auth/confirm` and the production equivalent (for example, `https://your-domain.com/auth/confirm`) to the allowed redirect URLs. Email confirmation may remain enabled; the confirmation link signs the user in and sends them to `/account`. Password reset emails use the same callback and continue to `/reset-password`.
 
+To let password reset links work when opened in a different browser or email app, update the **Reset Password** email template in Supabase to link directly to the app callback using the token hash:
+
+```html
+<a href="{{ .RedirectTo }}&amp;token_hash={{ .TokenHash }}&amp;type=recovery">Reset password</a>
+```
+
+The callback verifies recovery token hashes on the server and also accepts the standard PKCE code callback.
+
 ## Catalogue setup
 
 Run the SQL files in `supabase/migrations/` in filename order using the Supabase SQL Editor (or your normal migration workflow). The second migration seeds the four collections and all 12 products, including their existing public image and video paths. The storefront reads the catalogue from Supabase after these migrations are applied.
