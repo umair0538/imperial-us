@@ -19,6 +19,7 @@ interface CartSummaryProps {
   checkoutHref?: string;
   cartHref?: string;
   loading?: boolean;
+  checkoutBlockedMessage?: string;
 }
 
 export default function CartSummary({
@@ -31,6 +32,7 @@ export default function CartSummary({
   checkoutHref = "/checkout",
   cartHref = "/cart",
   loading = false,
+  checkoutBlockedMessage,
 }: CartSummaryProps) {
   const total = subtotal + shipping + tax - discount;
   const router = useRouter();
@@ -155,7 +157,7 @@ export default function CartSummary({
         {showCheckoutButton && (
           <button
             type="button"
-            disabled={loading || isCheckingAuth}
+            disabled={loading || isCheckingAuth || Boolean(checkoutBlockedMessage)}
             onClick={handleCheckout}
             className="
               flex
@@ -193,6 +195,11 @@ export default function CartSummary({
       {checkoutError && (
         <p className="mt-3 text-sm text-red-600" role="alert">
           {checkoutError}
+        </p>
+      )}
+      {checkoutBlockedMessage && (
+        <p className="mt-3 text-sm text-amber-700" role="status">
+          {checkoutBlockedMessage}
         </p>
       )}
 

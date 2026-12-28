@@ -116,10 +116,6 @@ export const articles: Article[] = [
         href: "/products/list/belt",
         label: "Explore leather belts",
       },
-      {
-        href: "/products/list/sunglasses",
-        label: "Explore sunglasses",
-      },
     ],
   },
   {

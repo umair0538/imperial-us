@@ -33,6 +33,9 @@ export class OrderService {
       if (!product) {
         return { message: "The selected product is no longer available." };
       }
+      if (product.launchingSoon) {
+        return { message: "This product is launching soon and cannot be purchased yet." };
+      }
 
       const waistSize = buyNowSelection.waistSize;
       if (product.type === "belt" && !Number.isInteger(waistSize)) {
@@ -61,6 +64,7 @@ export class OrderService {
             price: product.price,
             originalPrice: product.originalPrice,
             discountPercent: product.discountPercent,
+            launchingSoon: product.launchingSoon,
             stock: variant.stock,
             type: product.type,
             variantId: variant.id,
@@ -80,6 +84,11 @@ export class OrderService {
     const cart = await CartRepository.getCart(cartOwner);
     if (!cart?.items?.length) {
       return { message: "Your cart is empty." };
+    }
+    if (cart.items.some((item) => item.product.launchingSoon)) {
+      return {
+        message: "Remove launching-soon products from your cart before checkout.",
+      };
     }
 
     return { items: cart.items };

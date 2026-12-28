@@ -31,10 +31,6 @@ export const navigation = [
         label: "Wrist Watches",
         href: "/products/list/watch",
       },
-      {
-        label: "Sunglasses",
-        href: "/products/list/sunglasses",
-      },
     ],
   },
   {

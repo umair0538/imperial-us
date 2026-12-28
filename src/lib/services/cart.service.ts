@@ -44,20 +44,26 @@ export class CartService {
         return { success: false, message: "Quantity must be at least one." };
       }
 
-      const productType = await CartRepository.getProductType(productId);
-      if (!productType) {
+      const product = await CartRepository.getProductForCart(productId);
+      if (!product) {
         return { success: false, message: "Product not found." };
       }
+      if (product.launchingSoon) {
+        return {
+          success: false,
+          message: "This product is launching soon and cannot be added to your cart yet.",
+        };
+      }
 
-      if (productType === "belt" && waistSize === undefined) {
+      if (product.type === "belt" && waistSize === undefined) {
         return { success: false, message: "Please select a waist size." };
       }
 
-      if (productType !== "belt" && waistSize !== undefined) {
+      if (product.type !== "belt" && waistSize !== undefined) {
         return { success: false, message: "This product has no waist-size variants." };
       }
 
-      const selectedWaistSize = productType === "belt" ? waistSize! : null;
+      const selectedWaistSize = product.type === "belt" ? waistSize! : null;
       const variant = await CartRepository.getProductVariant(
         productId,
         selectedWaistSize
@@ -157,6 +163,13 @@ export class CartService {
       const cartItem = await CartRepository.getCartItemById(cartItemId, owner);
       if (!cartItem) {
         return { success: false, message: "Cart item not found." };
+      }
+      const product = await CartRepository.getProductForCart(cartItem.product_id);
+      if (product?.launchingSoon && quantity > cartItem.quantity) {
+        return {
+          success: false,
+          message: "This product is launching soon and cannot be added to your cart yet.",
+        };
       }
 
       if (!cartItem.variant_id) {

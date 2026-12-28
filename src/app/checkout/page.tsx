@@ -14,11 +14,17 @@ interface CheckoutPageProps {
   }>;
 }
 
-function BuyNowUnavailable({ productSlug }: { productSlug: string }) {
+function BuyNowUnavailable({
+  productSlug,
+  message = "This product or selected size is no longer available.",
+}: {
+  productSlug: string;
+  message?: string;
+}) {
   return (
     <main className="container min-h-screen pt-24 pb-24">
       <div className="py-20 text-center">
-        <p role="alert">This product or selected size is no longer available.</p>
+        <p role="alert">{message}</p>
         <Link className="mt-4 inline-block text-[var(--gold)]" href={`/products/${productSlug}`}>
           Return to product
         </Link>
@@ -45,6 +51,14 @@ export default async function CheckoutPage({ searchParams }: CheckoutPageProps) 
 
   const product = await CatalogueRepository.getProductBySlug(query.buyNow);
   if (!product) notFound();
+  if (product.launchingSoon) {
+    return (
+      <BuyNowUnavailable
+        productSlug={product.slug}
+        message="This product is launching soon and cannot be purchased yet."
+      />
+    );
+  }
 
   const waistSize = typeof query.waistSize === "string"
     ? Number(query.waistSize)
@@ -92,6 +106,7 @@ export default async function CheckoutPage({ searchParams }: CheckoutPageProps) 
       price: product.price,
       originalPrice: product.originalPrice,
       discountPercent: product.discountPercent,
+      launchingSoon: product.launchingSoon,
       stock: variant.stock,
       type: product.type,
       variantId: variant.id,

@@ -106,6 +106,8 @@ export function useCart() {
 
   if (cart.items) {
     for (const item of cart.items) {
+      if (item.product.launchingSoon) continue;
+
       subtotal += item.product.originalPrice * item.quantity;
       discount +=
         (item.product.originalPrice - item.product.price) * item.quantity;

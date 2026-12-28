@@ -7,6 +7,7 @@ export interface Product {
   price: number;
   originalPrice: number;
   discountPercent: number;
+  launchingSoon: boolean;
   description: string;
   images: string[];
   videos: { src: string; thumbnail: string }[];

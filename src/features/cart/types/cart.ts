@@ -6,6 +6,7 @@ export interface CartProduct {
   price: number;
   originalPrice: number;
   discountPercent: number;
+  launchingSoon: boolean;
   stock: number;
   type: "watch" | "sunglasses" | "belt";
   variantId?: string;

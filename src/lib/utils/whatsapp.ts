@@ -16,3 +16,9 @@ Thank you.`;
 
   return `https://wa.me/${siteConfig.whatsapp.number}?text=${encodeURIComponent(message)}`;
 }
+
+export function getWhatsAppInterestLink(product: Product) {
+  const message = `Hello, I'm interested in ${product.name}.`;
+
+  return `https://wa.me/${siteConfig.whatsapp.number}?text=${encodeURIComponent(message)}`;
+}

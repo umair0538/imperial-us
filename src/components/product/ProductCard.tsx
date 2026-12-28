@@ -13,6 +13,7 @@ export interface ProductCardProduct {
     price: number;
     originalPrice: number;
     discountPercent: number;
+    launchingSoon: boolean;
     heroImage?: string;
     images: string[];
 }
@@ -138,16 +139,22 @@ export default function ProductCard({
                 </Link>
 
                 <p className={styles.price}>
-                    {product.discountPercent > 0 && (
-                        <span className={styles.originalPrice}>
-                            {formatPKR(product.originalPrice)}
-                        </span>
-                    )}
-                    <span>{formatPKR(product.price)}</span>
-                    {product.discountPercent > 0 && (
-                        <span className={styles.discountBadge}>
-                            {product.discountPercent}% off
-                        </span>
+                    {product.launchingSoon ? (
+                        <span>Launching soon</span>
+                    ) : (
+                        <>
+                            {product.discountPercent > 0 && (
+                                <span className={styles.originalPrice}>
+                                    {formatPKR(product.originalPrice)}
+                                </span>
+                            )}
+                            <span>{formatPKR(product.price)}</span>
+                            {product.discountPercent > 0 && (
+                                <span className={styles.discountBadge}>
+                                    {product.discountPercent}% off
+                                </span>
+                            )}
+                        </>
                     )}
                 </p>
             </div>

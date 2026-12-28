@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import CheckoutHeader from "./CheckoutHeader";
 import ShippingAddressForm from "./ShippingAddressForm";
 import OrderSummary from "./OrderSummary";
@@ -92,6 +93,19 @@ export default function CheckoutPageContent({
     return (
       <div className="py-20 text-center">
         Your cart is empty.
+      </div>
+    );
+  }
+
+  if (checkoutItems.some((item) => item.product.launchingSoon)) {
+    return (
+      <div className="py-20 text-center">
+        <p role="alert">
+          Remove launching-soon products from your cart before checkout.
+        </p>
+        <Link className="mt-4 inline-block text-[var(--gold)]" href="/cart">
+          Return to cart
+        </Link>
       </div>
     );
   }

@@ -21,6 +21,9 @@ export default function CartDrawer() {
     isLoading,
     isError,
   } = useCart();
+  const hasLaunchingSoonProduct = cart.items.some(
+    (item) => item.product.launchingSoon
+  );
 
   return (
     <>
@@ -106,7 +109,15 @@ export default function CartDrawer() {
 
           {cart.items && cart.items.length > 0 && (
             <div className="border-t p-6">
-              <CartSummary subtotal={subtotal} discount={discount} />
+              <CartSummary
+                subtotal={subtotal}
+                discount={discount}
+                checkoutBlockedMessage={
+                  hasLaunchingSoonProduct
+                    ? "Remove launching-soon products before checkout."
+                    : undefined
+                }
+              />
             </div>
           )}
       </section>

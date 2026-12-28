@@ -1,5 +1,4 @@
 import ProductHero from "@/components/product/ProductHero";
-import RelatedProducts from "@/components/product/RelatedProducts";
 import { CatalogueService } from "@/lib/services/catalogue.service";
 import { createPageMetadata } from "@/lib/seo/page-metadata";
 import { createClient } from "@/lib/supabase/server";
@@ -48,7 +47,6 @@ export default async function ProductPage({ params, searchParams }: Props) {
     && [30, 32, 34, 36, 38, 40, 42, 44, 46].includes(requestedWaistSize)
     ? requestedWaistSize
     : undefined;
-  const relatedProducts = await CatalogueService.getRelatedProducts(product);
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
 
@@ -60,7 +58,6 @@ export default async function ProductPage({ params, searchParams }: Props) {
         initialWaistSize={initialWaistSize}
         isAuthenticated={Boolean(user)}
       />
-      <RelatedProducts relatedProducts={relatedProducts} />
     </main>
   );
 }

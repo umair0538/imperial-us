@@ -66,6 +66,7 @@ export default async function ProductsPage({ params }: Props) {
         price: product.price,
         originalPrice: product.originalPrice,
         discountPercent: product.discountPercent,
+        launchingSoon: product.launchingSoon,
         heroImage: category === "watch" || category === "belt" || category === "sunglasses" ? product.heroImage : undefined,
         images: product.images
     })

@@ -80,14 +80,20 @@ export default function OrderSummary({
               </div>
 
               <div className="flex flex-col items-end font-medium">
-                {item.product.discountPercent > 0 && (
-                  <span className="text-sm text-[var(--text-secondary)] line-through">
-                    {formatPKR(item.product.originalPrice * item.quantity)}
-                  </span>
+                {item.product.launchingSoon ? (
+                  <span className="text-sm">Launching soon</span>
+                ) : (
+                  <>
+                    {item.product.discountPercent > 0 && (
+                      <span className="text-sm text-[var(--text-secondary)] line-through">
+                        {formatPKR(item.product.originalPrice * item.quantity)}
+                      </span>
+                    )}
+                    <span>
+                      {formatPKR(price * item.quantity)}
+                    </span>
+                  </>
                 )}
-                <span>
-                  {formatPKR(price * item.quantity)}
-                </span>
               </div>
 
             </div>

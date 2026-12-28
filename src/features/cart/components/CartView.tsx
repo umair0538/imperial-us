@@ -16,6 +16,9 @@ export default function CartView() {
     isLoading,
     isError,
   } = useCart();
+  const hasLaunchingSoonProduct = cart.items.some(
+    (item) => item.product.launchingSoon
+  );
 
   if (isLoading) {
     return (
@@ -77,6 +80,11 @@ export default function CartView() {
           subtotal={subtotal}
           discount={discount}
           showCartButton={false}
+          checkoutBlockedMessage={
+            hasLaunchingSoonProduct
+              ? "Remove launching-soon products before checkout."
+              : undefined
+          }
         />
 
       </aside>

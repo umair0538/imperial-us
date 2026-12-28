@@ -15,7 +15,10 @@ import { useRouter } from "next/navigation";
 import styles from "./ProductHero.module.css";
 import ProductSpecs from "./ProductSpecs";
 import type { Product } from "@/types/catalogue";
-import { getWhatsAppOrderLink } from "@/lib/utils/whatsapp";
+import {
+  getWhatsAppInterestLink,
+  getWhatsAppOrderLink,
+} from "@/lib/utils/whatsapp";
 import { useCart } from "@/features/cart/hooks/useCart";
 import CheckoutChoiceDialog from "@/features/checkout/components/CheckoutChoiceDialog";
 import { formatPKR } from "@/lib/utils/format-pkr";
@@ -98,6 +101,7 @@ export default function ProductHero({
     product,
     selectedWaistSize ?? undefined
   );
+  const interestLink = getWhatsAppInterestLink(product);
 
   function validatePurchaseSelection() {
     setCartMessage("");
@@ -300,16 +304,22 @@ export default function ProductHero({
           )}
 
           <p className={styles.price}>
-            {product.discountPercent > 0 && (
-              <span className={styles.originalPrice}>
-                {formatPKR(product.originalPrice)}
-              </span>
-            )}
-            <span>{formatPKR(product.price)}</span>
-            {product.discountPercent > 0 && (
-              <span className={styles.discountBadge}>
-                {product.discountPercent}% off
-              </span>
+            {product.launchingSoon ? (
+              <span>Launching soon</span>
+            ) : (
+              <>
+                {product.discountPercent > 0 && (
+                  <span className={styles.originalPrice}>
+                    {formatPKR(product.originalPrice)}
+                  </span>
+                )}
+                <span>{formatPKR(product.price)}</span>
+                {product.discountPercent > 0 && (
+                  <span className={styles.discountBadge}>
+                    {product.discountPercent}% off
+                  </span>
+                )}
+              </>
             )}
           </p>
 
@@ -400,15 +410,39 @@ export default function ProductHero({
           )}
 
           <div className={styles.productActions}>
-            <button
-              type="button"
-              className={`${styles.button} ${styles.buyNowButton}`}
-              disabled={isBuyNowDisabled}
-              onClick={handleBuyNow}
-            >
-              <Zap />
-              Buy Now
-            </button>
+            {product.launchingSoon ? (
+              <a
+                href={interestLink}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`${styles.button} ${styles.buyNowButton}`}
+              >
+                <Image
+                  src="/whatsapp.svg"
+                  alt=""
+                  width={24}
+                  height={24}
+                  unoptimized
+                  className={styles.whatsappIcon}
+                />
+                Show Interest
+              </a>
+            ) : (
+              <button
+                type="button"
+                className={`${styles.button} ${styles.buyNowButton}`}
+                disabled={isBuyNowDisabled}
+                onClick={handleBuyNow}
+              >
+                <Zap />
+                <span className={styles.buyNowButtonText}>
+                  <span>Buy Now</span>
+                  <span className={styles.buyNowButtonNote}>
+                    No payment required. Cash on delivery
+                  </span>
+                </span>
+              </button>
+            )}
 
             <a
               href={whatsappLink}
@@ -457,14 +491,30 @@ export default function ProductHero({
         </div>
       </div>
       <div className={styles.mobileStickyBuyNow}>
-        <button
-          type="button"
-          className={styles.mobileStickyBuyNowButton}
-          disabled={isBuyNowDisabled}
-          onClick={handleBuyNow}
-        >
-          Buy Now {formatPKR(product.price)}
-        </button>
+        {product.launchingSoon ? (
+          <a
+            href={interestLink}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={styles.mobileStickyBuyNowButton}
+          >
+            Show Interest
+          </a>
+        ) : (
+          <button
+            type="button"
+            className={styles.mobileStickyBuyNowButton}
+            disabled={isBuyNowDisabled}
+            onClick={handleBuyNow}
+          >
+            <span className={styles.buyNowButtonText}>
+              <span>Buy Now {formatPKR(product.price)}</span>
+              <span className={styles.buyNowButtonNote}>
+                No payment required. Cash on delivery
+              </span>
+            </span>
+          </button>
+        )}
       </div>
     </section>
   );

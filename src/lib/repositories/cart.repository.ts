@@ -14,6 +14,7 @@ type CartProductRow = {
   hero_image: string;
   price_amount: number;
   discount_percent: number;
+  is_launching_soon: boolean;
   product_type: CartProduct["type"];
 };
 
@@ -83,7 +84,8 @@ export class CartRepository {
           price_amount,
           discount_percent,
           hero_image,
-          product_type
+          product_type,
+          is_launching_soon
         )
       `)
       .eq(CartRepository.ownerColumn(owner), CartRepository.ownerId(owner))
@@ -122,16 +124,21 @@ export class CartRepository {
     return data;
   }
 
-  static async getProductType(productId: string) {
+  static async getProductForCart(productId: string) {
     const supabase = await createClient();
     const { data, error } = await supabase
       .from("products")
-      .select("product_type")
+      .select("product_type, is_launching_soon")
       .eq("id", productId)
       .maybeSingle();
 
     if (error) throw error;
-    return data?.product_type ?? null;
+    return data
+      ? {
+          type: data.product_type,
+          launchingSoon: data.is_launching_soon,
+        }
+      : null;
   }
 
   static async getProductVariant(productId: string, waistSize: number | null) {
@@ -287,6 +294,7 @@ export class CartRepository {
           product.price_amount,
           product.discount_percent
         );
+        const launchingSoon = product.is_launching_soon;
 
         cart["items"].push({
             id: row.id,
@@ -299,15 +307,18 @@ export class CartRepository {
                 price: discountedPriceAmount / 100,
                 originalPrice: product.price_amount / 100,
                 discountPercent: product.discount_percent,
+                launchingSoon,
                 stock: variant?.stock ?? 0,
                 type: product.product_type,
                 variantId: row.variant_id ?? undefined,
                 waistSize: row.waist_size ?? undefined,
             }
         });
-        cart["subtotal"] += product.price_amount * row.quantity;
-        cart["discount"] +=
-          (product.price_amount - discountedPriceAmount) * row.quantity;
+        if (!launchingSoon) {
+          cart["subtotal"] += product.price_amount * row.quantity;
+          cart["discount"] +=
+            (product.price_amount - discountedPriceAmount) * row.quantity;
+        }
         cart["itemCount"] += row.quantity;
     }
 

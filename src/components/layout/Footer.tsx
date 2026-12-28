@@ -46,10 +46,6 @@ export default function Footer() {
             Classic Watches
           </Link>
 
-          <Link href="/collections/sunglasses/regent-sunglasses">
-            Regent Sunglasses
-          </Link>
-
         </div>
 
         {/* Products */}
@@ -63,10 +59,6 @@ export default function Footer() {
 
           <Link href="/products/list/watch">
             Wrist Watches
-          </Link>
-
-          <Link href="/products/list/sunglasses">
-            Sunglasses
           </Link>
 
         </div>

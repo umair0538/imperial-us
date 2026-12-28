@@ -18,6 +18,7 @@ export type ProductRow = {
   product_type: Product["type"];
   price_amount: number;
   discount_percent: number;
+  is_launching_soon: boolean;
   hero_image: string;
   specifications: Record<string, string>;
   collections: { slug: string } | { slug: string }[];
@@ -64,6 +65,7 @@ export class CatalogueRepository {
         product_type, 
         price_amount, 
         discount_percent,
+        is_launching_soon,
         hero_image, 
         specifications, 
         collections!inner(slug), 
@@ -119,6 +121,7 @@ export class CatalogueRepository {
         product_type, 
         price_amount, 
         discount_percent,
+        is_launching_soon,
         hero_image, 
         specifications, 
         collections!inner(slug), 
@@ -159,6 +162,7 @@ export class CatalogueRepository {
         product_type, 
         price_amount, 
         discount_percent,
+        is_launching_soon,
         hero_image, 
         specifications, 
         collections!inner(slug), 
@@ -205,6 +209,7 @@ export class CatalogueRepository {
       price: discountedPriceAmount / 100,
       originalPrice: row.price_amount / 100,
       discountPercent: row.discount_percent,
+      launchingSoon: row.is_launching_soon,
       description: row.description, heroImage: row.hero_image,
       type: row.product_type, specifications: row.specifications,
       images: media.filter((item) => item.kind === "image").map((item) => item.path),

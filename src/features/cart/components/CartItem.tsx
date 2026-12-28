@@ -74,29 +74,37 @@ export default function CartItem({
             </button>
           </div>
         </div>
-        <div className="mt-2 flex justify-end gap-2 text-sm">
-          {product.discountPercent > 0 && (
-            <span className="text-[var(--text-secondary)] line-through">
-              {formatPKR(product.originalPrice)}
-            </span>
-          )}
-          <span>
-            {formatPKR(price)}
+        {product.launchingSoon ? (
+          <p className="mt-2 text-right text-sm">Launching soon</p>
+        ) : (
+          <div className="mt-2 flex justify-end gap-2 text-sm">
             {product.discountPercent > 0 && (
-              <span className="ml-1 text-green-600">
-                ({product.discountPercent}% off)
+              <span className="text-[var(--text-secondary)] line-through">
+                {formatPKR(product.originalPrice)}
               </span>
             )}
-          </span>
-        </div>
+            <span>
+              {formatPKR(price)}
+              {product.discountPercent > 0 && (
+                <span className="ml-1 text-green-600">
+                  ({product.discountPercent}% off)
+                </span>
+              )}
+            </span>
+          </div>
+        )}
 
         <div className="mt-2 flex items-center justify-between">
           <div>
-            <QuantitySelector
-              quantity={quantity}
-              onIncrease={() => handleQuantityUpdate(onIncrease)}
-              onDecrease={() => handleQuantityUpdate(onDecrease)}
-            />
+            {product.launchingSoon ? (
+              <span className="text-sm">Quantity: {quantity}</span>
+            ) : (
+              <QuantitySelector
+                quantity={quantity}
+                onIncrease={() => handleQuantityUpdate(onIncrease)}
+                onDecrease={() => handleQuantityUpdate(onDecrease)}
+              />
+            )}
             {quantityError && (
               <p className={styles.quantityError} role="alert">
                 {quantityError}
@@ -105,9 +113,11 @@ export default function CartItem({
           </div>
 
           <div className="text-right">
-            <p className={`mt-1 text-sm ${styles.price} m-0`}>
-              {formatPKR(total)}
-            </p>
+            {!product.launchingSoon && (
+              <p className={`mt-1 text-sm ${styles.price} m-0`}>
+                {formatPKR(total)}
+              </p>
+            )}
           </div>
         </div>
       </div>
