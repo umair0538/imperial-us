@@ -216,7 +216,7 @@ export class OrderService {
           addressLine2: address.address2,
           city: address.city,
           state: address.state,
-          postalCode: address.postalCode,
+          postalCode: address.postalCode ?? "",
           country: address.country,
           isDefault: true,
         });

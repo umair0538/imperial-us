@@ -1,3 +1,18 @@
+export const collectionLinks = [
+  {
+    label: "Signature",
+    href: "/collections/signature",
+  },
+  {
+    label: "Classic",
+    href: "/collections/classic",
+  },
+  {
+    label: "Executive",
+    href: "/collections/executive",
+  },
+];
+
 export const navigation = [
   {
     label: "Home",
@@ -5,20 +20,7 @@ export const navigation = [
   },
   {
     label: "Collections",
-    dropdown: [
-      {
-        label: "Signature",
-        href: "/collections/signature",
-      },
-      {
-        label: "Classic",
-        href: "/collections/classic",
-      },
-      {
-        label: "Executive",
-        href: "/collections/executive",
-      },
-    ],
+    dropdown: collectionLinks,
   },
   {
     label: "Products",

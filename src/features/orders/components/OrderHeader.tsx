@@ -12,7 +12,7 @@ interface Props {
 
 export default function OrderHeader({ order }: Props) {
   return (
-    <header className="rounded-xl border p-8">
+    <header className="rounded-xl border p-6 sm:p-8">
       <Link
         href="/account/orders"
         className="mb-6 inline-flex items-center gap-2 text-sm ttransition hover:[background-color:var(--gold)]"
@@ -23,7 +23,7 @@ export default function OrderHeader({ order }: Props) {
 
       <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
         <div>
-          <h1 className="font-serif text-4xl">
+          <h1 className="break-words font-serif text-3xl sm:text-4xl">
             Order #{order.order_number}
           </h1>
 

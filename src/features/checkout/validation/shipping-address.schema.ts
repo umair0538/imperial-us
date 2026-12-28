@@ -1,5 +1,19 @@
 import { z } from "zod";
 
+export const pakistanAdministrativeRegions = [
+  "Punjab",
+  "Sindh",
+  "Khyber Pakhtunkhwa",
+  "Balochistan",
+  "Islamabad Capital Territory",
+  "Gilgit-Baltistan",
+  "Azad Jammu and Kashmir",
+] as const;
+
+const pakistanAdministrativeRegionSet = new Set<string>(
+  pakistanAdministrativeRegions
+);
+
 export const shippingAddressSchema = z.object({
   firstName: z
     .string()
@@ -38,15 +52,21 @@ export const shippingAddressSchema = z.object({
 
   state: z
     .string()
-    .min(2, "State/Province is required"),
+    .refine(
+      (value) => pakistanAdministrativeRegionSet.has(value),
+      "Please select a province or region"
+    ),
 
   postalCode: z
     .string()
-    .min(3, "Postal code is required"),
+    .optional(),
 
   country: z
     .string()
-    .min(2, "Country is required"),
+    .refine(
+      (value): boolean => value === "Pakistan",
+      "Country must be Pakistan"
+    ),
 });
 
 export type ShippingAddress = z.infer<typeof shippingAddressSchema>;

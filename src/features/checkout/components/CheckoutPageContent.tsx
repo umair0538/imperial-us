@@ -6,7 +6,7 @@ import ShippingAddressForm from "./ShippingAddressForm";
 import OrderSummary from "./OrderSummary";
 import { useCart } from "@/features/cart/hooks/useCart";
 import { useForm } from "react-hook-form";
-import { applyVoucher, placeOrder } from "../actions/place-order";
+import { placeOrder } from "../actions/place-order";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   shippingAddressSchema,
@@ -16,14 +16,6 @@ import { Address } from "@/features/address/types/address";
 import { useState } from "react";
 import type { CartItem } from "@/features/cart/types/cart";
 import type { BuyNowSelection } from "../types/checkout";
-import { formatPKR } from "@/lib/utils/format-pkr";
-
-interface AppliedVoucher {
-  code: string;
-  discountPercent: number;
-  quantity: number;
-  discountAmount: number;
-}
 
 interface CheckoutProps {
   defaultAddress?: Address | null;
@@ -40,10 +32,6 @@ export default function CheckoutPageContent({
 }: CheckoutProps) {
   const { cart, subtotal, discount, isLoading, isError } = useCart();
   const [checkoutError, setCheckoutError] = useState("");
-  const [voucherCode, setVoucherCode] = useState("");
-  const [appliedVoucher, setAppliedVoucher] = useState<AppliedVoucher | null>(null);
-  const [voucherMessage, setVoucherMessage] = useState("");
-  const [isApplyingVoucher, setIsApplyingVoucher] = useState(false);
   const checkoutItems = buyNowItem ? [buyNowItem] : cart.items;
   const checkoutSubtotal = buyNowItem
     ? buyNowItem.product.originalPrice * buyNowItem.quantity
@@ -115,44 +103,17 @@ export default function CheckoutPageContent({
     const result = await placeOrder(
       data,
       buyNowSelection,
-      isGuestCheckout,
-      appliedVoucher?.code
+      isGuestCheckout
     );
     if (!result.success) {
       setCheckoutError(result.message ?? "Unable to place your order.");
     }
   };
 
-  const onApplyVoucher = async () => {
-    setVoucherMessage("");
-    setAppliedVoucher(null);
-    setIsApplyingVoucher(true);
-
-    try {
-      const result = await applyVoucher(voucherCode, buyNowSelection);
-      if (!("data" in result) || result.data === undefined) {
-        setVoucherMessage(
-          "message" in result
-            ? result.message
-            : "Unable to apply this voucher."
-        );
-        return;
-      }
-
-      const applied = result.data;
-      setAppliedVoucher(applied);
-      setVoucherMessage(
-        `Voucher applied: ${applied.discountPercent}% off ${applied.quantity} item${applied.quantity === 1 ? "" : "s"}.`
-      );
-    } finally {
-      setIsApplyingVoucher(false);
-    }
-  };
-
   return (
     <>
       <CheckoutHeader />
-      <form onSubmit={handleSubmit(onSubmit)}>
+      <form noValidate onSubmit={handleSubmit(onSubmit)}>
       {checkoutError && (
         <p className="mt-6 text-center text-red-600" role="alert">
           {checkoutError}
@@ -164,54 +125,10 @@ export default function CheckoutPageContent({
           </section>
 
           <aside className="sticky top-24 h-fit">
-            <div className="mb-6 rounded-xl border p-6">
-              <label htmlFor="voucher-code" className="mb-3 block font-medium">
-                Discount voucher
-              </label>
-              <div className="flex gap-2">
-                <input
-                  id="voucher-code"
-                  type="text"
-                  value={voucherCode}
-                  onChange={(event) => {
-                    setVoucherCode(event.target.value);
-                    setAppliedVoucher(null);
-                    setVoucherMessage("");
-                  }}
-                  autoComplete="off"
-                  maxLength={64}
-                  className="min-w-0 flex-1 rounded-lg border px-3 py-2"
-                  placeholder="Enter code"
-                />
-                <button
-                  type="button"
-                  onClick={onApplyVoucher}
-                  disabled={isApplyingVoucher || !voucherCode.trim()}
-                  className="rounded-lg border px-4 py-2 font-medium disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                  {isApplyingVoucher ? "Applying..." : "Apply"}
-                </button>
-              </div>
-              {voucherMessage && (
-                <p
-                  className={`mt-3 text-sm ${
-                    appliedVoucher ? "text-green-700" : "text-red-600"
-                  }`}
-                  role="status"
-                >
-                  {voucherMessage}
-                  {appliedVoucher && (
-                    <span className="ml-1">
-                      Savings: {formatPKR(appliedVoucher.discountAmount)}
-                    </span>
-                  )}
-                </p>
-              )}
-            </div>
             <OrderSummary
               cart={{ items: checkoutItems }}
               subtotal={checkoutSubtotal}
-              discount={checkoutDiscount + (appliedVoucher?.discountAmount ?? 0)}
+              discount={checkoutDiscount}
             />
           </aside>
       </div>

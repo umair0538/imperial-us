@@ -18,13 +18,13 @@ export default function AccountLayout({
   children,
 }: Props) {
   return (
-    <div className="mx-auto max-w-7xl px-6 py-25">
+    <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-25">
 
-      <div className="grid gap-10 lg:grid-cols-[260px_1fr]">
+      <div className="grid min-w-0 gap-10 lg:grid-cols-[260px_minmax(0,1fr)]">
 
         <AccountSidebar />
 
-        <main>{children}</main>
+        <main className="min-w-0">{children}</main>
 
       </div>
 

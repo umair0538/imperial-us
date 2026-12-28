@@ -37,13 +37,13 @@ export default function OrderDetails({
   }
 
   return (
-    <div className="mx-auto max-w-6xl space-y-10">
+    <div className="mx-auto min-w-0 max-w-6xl space-y-10">
 
       <OrderHeader order={order} />
 
-      <div className="grid gap-10 lg:grid-cols-[2fr_1fr]">
+      <div className="grid gap-10 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
 
-        <div className="space-y-10">
+        <div className="min-w-0 space-y-10">
 
           <OrderTimeline
             status={order.status}

@@ -3,6 +3,8 @@
 import { UseFormRegister, FieldErrors } from "react-hook-form";
 import { ShippingAddress } from "../types/checkout";
 import Input from "@/components/ui/Input";
+import Select from "@/components/ui/Select";
+import { pakistanAdministrativeRegions } from "../validation/shipping-address.schema";
 
 interface Props {
   register: UseFormRegister<ShippingAddress>;
@@ -61,14 +63,9 @@ export default function ShippingAddressForm({
       {/* Address */}
 
       <Input
-        label="Address Line 1"
+        label="Address"
         error={errors.address1?.message}
         {...register("address1")}
-      />
-
-      <Input
-        label="Apartment / Suite (Optional)"
-        {...register("address2")}
       />
 
       <div className="grid gap-4 md:grid-cols-2">
@@ -79,26 +76,17 @@ export default function ShippingAddressForm({
           {...register("city")}
         />
 
-        <Input
-          label="State / Province"
+        <Select
+          label="Province"
           error={errors.state?.message}
+          options={[
+            { label: "Select a province", value: "" },
+            ...pakistanAdministrativeRegions.map((region) => ({
+              label: region,
+              value: region,
+            })),
+          ]}
           {...register("state")}
-        />
-
-      </div>
-
-      <div className="grid gap-4 md:grid-cols-2">
-
-        <Input
-          label="Postal Code"
-          error={errors.postalCode?.message}
-          {...register("postalCode")}
-        />
-
-        <Input
-          label="Country"
-          error={errors.country?.message}
-          {...register("country")}
         />
 
       </div>

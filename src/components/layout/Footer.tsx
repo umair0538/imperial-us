@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { FaInstagram, FaFacebookF, FaYoutube } from "react-icons/fa";
+import { collectionLinks } from "@/data/navigation";
 import styles from "./Footer.module.css";
 
 export default function Footer() {
@@ -38,13 +39,11 @@ export default function Footer() {
 
           <h4>Collections</h4>
 
-          <Link href="/collections/watches/regent-watches">
-            Regent Watches
-          </Link>
-
-          <Link href="/collections/watches/classic-watches">
-            Classic Watches
-          </Link>
+          {collectionLinks.map((collection) => (
+            <Link href={collection.href} key={collection.label}>
+              {collection.label}
+            </Link>
+          ))}
 
         </div>
 

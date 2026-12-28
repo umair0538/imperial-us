@@ -65,15 +65,13 @@ export default function AccountSidebar() {
   }
 
   return (
-    <aside className="sticky top-24 h-fit rounded-xl border p-6">
+    <aside className="h-fit w-full min-w-0 rounded-xl border p-6 lg:sticky lg:top-24">
 
       <h2 className="mb-8 font-serif text-2xl">
         My Account
       </h2>
 
-      <nav className="space-y-2">
-        <div className="flex-1">
-
+      <nav className="flex flex-col gap-2 lg:gap-0">
         {menu.map((item) => {
 
           const Icon = item.icon;
@@ -98,8 +96,6 @@ export default function AccountSidebar() {
           );
 
         })}
-
-        </div>
       </nav>
 
       <div className="mt-10 border-t pt-6">
