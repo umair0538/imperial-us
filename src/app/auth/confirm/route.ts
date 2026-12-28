@@ -7,6 +7,8 @@ export async function GET(request: NextRequest) {
   const tokenHash = requestUrl.searchParams.get("token_hash");
   const tokenType = requestUrl.searchParams.get("type");
   const isRecoveryToken = tokenHash !== null && tokenType === "recovery";
+  const isEmailToken = tokenHash !== null && tokenType === "email";
+  const hasSupportedTokenHash = isRecoveryToken || isEmailToken;
   const next = isRecoveryToken
     ? "/reset-password"
     : requestUrl.searchParams.get("next") ?? "/account";
@@ -14,7 +16,7 @@ export async function GET(request: NextRequest) {
   const errorType = isPasswordReset ? "password-reset" : "confirmation";
 
   if (
-    (!code && !isRecoveryToken)
+    (!code && !hasSupportedTokenHash)
     || !next.startsWith("/")
     || next.startsWith("//")
   ) {
@@ -45,10 +47,10 @@ export async function GET(request: NextRequest) {
   );
 
   const authResult =
-    tokenHash !== null && tokenType === "recovery"
+    tokenHash !== null && (tokenType === "recovery" || tokenType === "email")
       ? await supabase.auth.verifyOtp({
         token_hash: tokenHash,
-        type: "recovery",
+        type: tokenType,
       })
       : code !== null
         ? await supabase.auth.exchangeCodeForSession(code)

@@ -30,13 +30,19 @@ NEXT_PUBLIC_SITE_URL=http://localhost:3000
 
 In Supabase Authentication settings, add `http://localhost:3000/auth/confirm` and the production equivalent (for example, `https://your-domain.com/auth/confirm`) to the allowed redirect URLs. Email confirmation may remain enabled; the confirmation link signs the user in and sends them to `/account`. Password reset emails use the same callback and continue to `/reset-password`.
 
-To let password reset links work when opened in a different browser or email app, update the **Reset Password** email template in Supabase to link directly to the app callback using the token hash:
+To support confirmation links opened in a different browser or email app, replace the `{{ .ConfirmationURL }}` link in the **Confirm sign up** email template with:
+
+```html
+<a href="{{ .RedirectTo }}&amp;token_hash={{ .TokenHash }}&amp;type=email">Confirm email address</a>
+```
+
+To let password reset links work when opened in a different browser or email app, replace the `{{ .ConfirmationURL }}` link in the **Reset Password** email template in Supabase with a direct link to the app callback using the token hash:
 
 ```html
 <a href="{{ .RedirectTo }}&amp;token_hash={{ .TokenHash }}&amp;type=recovery">Reset password</a>
 ```
 
-The callback verifies recovery token hashes on the server and also accepts the standard PKCE code callback.
+The callback verifies confirmation (`email`) and recovery token hashes on the server, and also accepts the standard PKCE code callback.
 
 ## Catalogue setup
 
