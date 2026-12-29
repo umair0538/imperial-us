@@ -8,6 +8,7 @@ import { Analytics } from "@vercel/analytics/next";
 import QueryProvider from "@/providers/QueryProvider";
 import { CartDrawerProvider } from "@/features/cart/context/CartDrawerContext";
 import CartDrawer from "@/features/cart/components/CartDrawer";
+import MetaPixelPageView from "@/components/analytics/MetaPixelPageView";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -65,13 +66,24 @@ export default function RootLayout({
       >
         <noscript>
           <iframe
-            src="https://www.googletagmanager.com/ns.html?id=GTM-MZ9MVBDR"
+            src="https://www.googletagmanager.com/ns.html?id=GTM-PBKJFJ39"
             height="0"
             width="0"
             style={{ display: "none", visibility: "hidden" }}
             title="Google Tag Manager"
           />
         </noscript>
+        <noscript>
+          {/* eslint-disable-next-line @next/next/no-img-element -- Meta Pixel requires a plain image for its no-JavaScript fallback. */}
+          <img
+            height="1"
+            width="1"
+            style={{ display: "none" }}
+            src="https://www.facebook.com/tr?id=937822549358781&ev=PageView&noscript=1"
+            alt=""
+          />
+        </noscript>
+        <MetaPixelPageView />
         <QueryProvider>
           <Analytics />
           <CartDrawerProvider>
@@ -86,7 +98,19 @@ export default function RootLayout({
             new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
             j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
             'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
-            })(window,document,'script','dataLayer','GTM-MZ9MVBDR');`}
+            })(window,document,'script','dataLayer','GTM-PBKJFJ39');`}
+        </Script>
+        <Script id="meta-pixel" strategy="afterInteractive">
+          {`!function(f,b,e,v,n,t,s)
+            {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+            n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+            if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+            n.queue=[];t=b.createElement(e);t.async=!0;
+            t.src=v;s=b.getElementsByTagName(e)[0];
+            s.parentNode.insertBefore(t,s)}(window, document,'script',
+            'https://connect.facebook.net/en_US/fbevents.js');
+            fbq('init', '937822549358781');
+            fbq('track', 'PageView');`}
         </Script>
       </body>
     </html>
