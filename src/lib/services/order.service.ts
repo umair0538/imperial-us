@@ -6,6 +6,7 @@ import type { BuyNowSelection, ShippingAddress } from "@/features/checkout/types
 import { AddressService } from "@/lib/services/address.service";
 import { WarrantyService } from "@/lib/services/warranty.service";
 import { VoucherService, type VoucherQuote } from "@/lib/services/voucher.service";
+import { sendOrderConfirmationEmail } from "@/lib/services/order-confirmation-email.service";
 
 type ResolveItemsResult =
   | { items: CartItem[] }
@@ -335,6 +336,26 @@ export class OrderService {
         await CartRepository.clearCart({ guestCartId });
       }
     }
+
+    await sendOrderConfirmationEmail({
+      orderId: order.data.id,
+      orderNumber,
+      recipient: address.email,
+      address,
+      items: orderItems.data.map((item) => ({
+        name: item.product_name,
+        quantity: item.quantity,
+        totalPrice: Number(item.total_price),
+        waistSize: item.waist_size,
+      })),
+      subtotal: Number(order.data.subtotal),
+      shipping: Number(order.data.shipping),
+      tax: Number(order.data.tax),
+      discount: Number(order.data.discount),
+      total: Number(order.data.total),
+      paymentProvider: order.data.payment_provider,
+      paymentStatus: order.data.payment_status,
+    });
 
     return {
       success: true,

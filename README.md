@@ -48,7 +48,9 @@ The callback verifies confirmation (`email`) and recovery token hashes on the se
 
 Run the SQL files in `supabase/migrations/` in filename order using the Supabase SQL Editor (or your normal migration workflow). The second migration seeds the four collections and all 12 products, including their existing public image and video paths. The storefront reads the catalogue from Supabase after these migrations are applied.
 
-Guest checkout requires the guest-order and guest-cart migrations and a server-only `SUPABASE_SECRET_KEY` (or legacy `SUPABASE_SERVICE_ROLE_KEY`) in `.env.local` and deployment settings. Never expose this key with a `NEXT_PUBLIC_` prefix. Guest cart contents are stored server-side and associated with a 30-day HttpOnly cookie; cart items merge into an account cart after login. Guest order confirmation emails are not sent yet; checkout displays the order reference after a successful purchase.
+Guest checkout requires the guest-order and guest-cart migrations and a server-only `SUPABASE_SECRET_KEY` (or legacy `SUPABASE_SERVICE_ROLE_KEY`) in `.env.local` and deployment settings. Never expose this key with a `NEXT_PUBLIC_` prefix. Guest cart contents are stored server-side and associated with a 30-day HttpOnly cookie; cart items merge into an account cart after login. Checkout displays the order reference after a successful purchase.
+
+Order confirmation emails are sent to the checkout email for guest and signed-in orders through Resend. Set the server-only `RESEND_API_KEY` in `.env.local` and deployment settings, and verify `updates.shopimperialus.com` in Resend before sending from `noreply@updates.shopimperialus.com`. Email delivery failures are logged and do not undo a placed order.
 
 ## Vouchers
 
