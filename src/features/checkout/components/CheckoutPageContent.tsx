@@ -14,8 +14,16 @@ import {
 } from "../validation/shipping-address.schema";
 import { Address } from "@/features/address/types/address";
 import { useState } from "react";
+import { useEffect, useMemo, useRef } from "react";
+import { useRouter } from "next/navigation";
 import type { CartItem } from "@/features/cart/types/cart";
 import type { BuyNowSelection } from "../types/checkout";
+import {
+  GA4_CURRENCY,
+  createGa4Item,
+  getGa4ItemsValue,
+  trackGa4Event,
+} from "@/lib/analytics/ga4";
 
 interface CheckoutProps {
   defaultAddress?: Address | null;
@@ -30,9 +38,14 @@ export default function CheckoutPageContent({
   buyNowSelection,
   isGuestCheckout = false,
 }: CheckoutProps) {
+  const router = useRouter();
   const { cart, subtotal, discount, isLoading, isError } = useCart();
   const [checkoutError, setCheckoutError] = useState("");
-  const checkoutItems = buyNowItem ? [buyNowItem] : cart.items;
+  const hasTrackedBeginCheckout = useRef(false);
+  const checkoutItems = useMemo(
+    () => buyNowItem ? [buyNowItem] : cart.items,
+    [buyNowItem, cart.items]
+  );
   const checkoutSubtotal = buyNowItem
     ? buyNowItem.product.originalPrice * buyNowItem.quantity
     : subtotal;
@@ -44,7 +57,7 @@ export default function CheckoutPageContent({
   const {
     register,
     handleSubmit,
-    formState: { errors },
+    formState: { errors, isSubmitting },
   } = useForm<ShippingAddress>({
     resolver: zodResolver(shippingAddressSchema),
     defaultValues: {
@@ -60,6 +73,41 @@ export default function CheckoutPageContent({
       country: "Pakistan",
     },
   });
+
+  useEffect(() => {
+    if (
+      hasTrackedBeginCheckout.current
+      || (isLoading && !buyNowItem)
+      || (isError && !buyNowItem)
+      || checkoutItems.length === 0
+      || checkoutItems.some((item) => item.product.launchingSoon)
+    ) {
+      return;
+    }
+
+    hasTrackedBeginCheckout.current = true;
+    const items = checkoutItems.map((item) =>
+      createGa4Item(
+        item.product,
+        item.quantity,
+        item.product.waistSize === undefined
+          ? undefined
+          : `Waist ${item.product.waistSize}`
+      )
+    );
+    trackGa4Event("begin_checkout", {
+      ecommerce: {
+        currency: GA4_CURRENCY,
+        value: getGa4ItemsValue(items),
+        items,
+      },
+    });
+  }, [
+    buyNowItem,
+    checkoutItems,
+    isError,
+    isLoading,
+  ]);
 
   if (isLoading && !buyNowItem) {
     return (
@@ -107,7 +155,16 @@ export default function CheckoutPageContent({
     );
     if (!result.success) {
       setCheckoutError(result.message ?? "Unable to place your order.");
+      return;
     }
+
+    trackGa4Event("purchase", {
+      ecommerce: {
+        ...result.data.purchase,
+        currency: GA4_CURRENCY,
+      },
+    });
+    router.replace(result.data.redirectUrl);
   };
 
   return (
@@ -129,6 +186,7 @@ export default function CheckoutPageContent({
               cart={{ items: checkoutItems }}
               subtotal={checkoutSubtotal}
               discount={checkoutDiscount}
+              loading={isSubmitting}
             />
           </aside>
       </div>

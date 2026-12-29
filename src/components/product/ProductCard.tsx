@@ -5,11 +5,13 @@ import Image from "next/image";
 import { useRef, useState } from "react";
 import styles from "./ProductCard.module.css";
 import { formatPKR } from "@/lib/utils/format-pkr";
+import { createGa4Item, trackGa4Event } from "@/lib/analytics/ga4";
 
 export interface ProductCardProduct {
     id: string;
     name: string;
     slug: string;
+    type: "watch" | "sunglasses" | "belt";
     price: number;
     originalPrice: number;
     discountPercent: number;
@@ -20,10 +22,12 @@ export interface ProductCardProduct {
 
 interface ProductCardProps {
     product: ProductCardProduct;
+    itemListName: string;
 }
 
 export default function ProductCard({
     product,
+    itemListName,
 }: ProductCardProps) {
     const imageContainerRef = useRef<HTMLDivElement>(null);
     const images = product.heroImage
@@ -87,6 +91,14 @@ export default function ProductCard({
                             href={`/products/${product.slug}`}
                             className={styles.imageSlide}
                             aria-label={`${product.name} image ${index + 1}`}
+                            onClick={() => {
+                                trackGa4Event("select_item", {
+                                    ecommerce: {
+                                        item_list_name: itemListName,
+                                        items: [createGa4Item(product)],
+                                    },
+                                });
+                            }}
                         >
                             <Image
                                 src={image}
@@ -134,6 +146,14 @@ export default function ProductCard({
                 <Link
                     href={`/products/${product.slug}`}
                     className={styles.productName}
+                    onClick={() => {
+                        trackGa4Event("select_item", {
+                            ecommerce: {
+                                item_list_name: itemListName,
+                                items: [createGa4Item(product)],
+                            },
+                        });
+                    }}
                 >
                     {product.name}
                 </Link>

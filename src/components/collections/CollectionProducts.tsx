@@ -3,8 +3,10 @@
 import Image from "next/image";
 import Link from "next/link";
 import { motion } from "framer-motion";
+import { useRouter } from "next/navigation";
 import styles from "./CollectionProducts.module.css";
 import type { Product, Collection } from "@/types/catalogue";
+import { createGa4Item, trackGa4Event } from "@/lib/analytics/ga4";
 
 interface Props {
   collection: Collection;
@@ -15,11 +17,16 @@ export default function CollectionProducts({
   collection,
   products,
 }: Props) {
+  const router = useRouter();
 
-  const openURL = (url: string) => {
-    return () => {
-      window.location.href = url;
-    }
+  const openProduct = (product: Product) => {
+    trackGa4Event("select_item", {
+      ecommerce: {
+        item_list_name: collection.name,
+        items: [createGa4Item(product)],
+      },
+    });
+    router.push(`/products/${product.slug}`);
   }
 
   return (
@@ -49,7 +56,7 @@ export default function CollectionProducts({
                 width={1000}
                 height={700}
                 priority={index === 0}
-                onClick={openURL(`/products/${product.slug}`)}
+                onClick={() => openProduct(product)}
               />
             </motion.div>
 
@@ -63,7 +70,7 @@ export default function CollectionProducts({
               transition={{ duration: 0.6 }}
             >
 
-              <h2 onClick={openURL(`/products/${product.slug}`)}>
+              <h2 onClick={() => openProduct(product)}>
                 {product.name}
               </h2>
 
@@ -72,6 +79,14 @@ export default function CollectionProducts({
               <Link
                 href={`/products/${product.slug}`}
                 className={styles.button}
+                onClick={() => {
+                  trackGa4Event("select_item", {
+                    ecommerce: {
+                      item_list_name: collection.name,
+                      items: [createGa4Item(product)],
+                    },
+                  });
+                }}
               >
                 View Details
               </Link>

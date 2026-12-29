@@ -363,6 +363,25 @@ export class OrderService {
       data: {
         orderId: order.data.id,
         orderNumber,
+        purchase: {
+          transaction_id: orderNumber,
+          value: Number(order.data.total),
+          shipping: Number(order.data.shipping),
+          tax: Number(order.data.tax),
+          items: orderItems.data.map((item) => {
+            const quantity = Number(item.quantity);
+
+            return {
+              item_id: item.product_id,
+              item_name: item.product_name,
+              price: Number(item.total_price) / quantity,
+              quantity,
+              ...(item.waist_size === null
+                ? {}
+                : { item_variant: `Waist ${item.waist_size}` }),
+            };
+          }),
+        },
       },
     };
   }

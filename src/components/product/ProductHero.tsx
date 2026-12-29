@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { FaCheck } from "react-icons/fa";
 import {
@@ -22,6 +22,11 @@ import {
 } from "@/lib/utils/whatsapp";
 import { useCart } from "@/features/cart/hooks/useCart";
 import { formatPKR } from "@/lib/utils/format-pkr";
+import {
+  GA4_CURRENCY,
+  createGa4Item,
+  trackGa4Event,
+} from "@/lib/analytics/ga4";
 
 interface Props {
   product: Product;
@@ -79,6 +84,7 @@ export default function ProductHero({
   const [cartMessage, setCartMessage] = useState("");
   const [waistSizeError, setWaistSizeError] = useState("");
   const waistSizeRef = useRef<HTMLFieldSetElement>(null);
+  const lastViewedProductId = useRef<string | null>(null);
   const { isAdding } = useCart();
   const requiresWaistSize = product.type === "belt";
   const selectedVariant = requiresWaistSize
@@ -102,6 +108,20 @@ export default function ProductHero({
     selectedWaistSize ?? undefined
   );
   const interestLink = getWhatsAppInterestLink(product);
+
+  useEffect(() => {
+    if (lastViewedProductId.current === product.id) return;
+
+    lastViewedProductId.current = product.id;
+    const item = createGa4Item(product);
+    trackGa4Event("view_item", {
+      ecommerce: {
+        currency: GA4_CURRENCY,
+        value: product.price,
+        items: [item],
+      },
+    });
+  }, [product]);
 
   function validatePurchaseSelection() {
     setCartMessage("");
@@ -135,12 +155,38 @@ export default function ProductHero({
   function handleBuyNow() {
     if (!validatePurchaseSelection()) return;
 
+    const item = createGa4Item(
+      product,
+      1,
+      selectedWaistSize === null ? undefined : `Waist ${selectedWaistSize}`
+    );
+    trackGa4Event("buy_now_click", {
+      ecommerce: {
+        currency: GA4_CURRENCY,
+        value: item.price,
+        items: [item],
+      },
+    });
+
     const params = new URLSearchParams({ buyNow: product.slug });
     if (requiresWaistSize) {
       params.set("waistSize", String(selectedWaistSize));
     }
 
     router.push(`/checkout?${params.toString()}`);
+  }
+
+  function handleWhatsAppClick() {
+    const item = createGa4Item(
+      product,
+      1,
+      selectedWaistSize === null ? undefined : `Waist ${selectedWaistSize}`
+    );
+    trackGa4Event("whatsapp_click", {
+      link_domain: "wa.me",
+      link_url: "https://wa.me",
+      ecommerce: { items: [item] },
+    });
   }
 
   const featureItems = product.type === "belt"
@@ -360,6 +406,15 @@ export default function ProductHero({
                     href={`/products/${variant.slug}${selectedWaistSize === null
                       ? ""
                       : `?waistSize=${selectedWaistSize}`}`}
+                    onClick={() => {
+                      trackGa4Event("select_color", {
+                        item_id: product.id,
+                        item_name: product.name,
+                        color: variant.color,
+                        selected_collection: variant.model,
+                        selected_product_slug: variant.slug,
+                      });
+                    }}
                     className={`${styles.colorVariant} ${
                       variant.slug === product.slug ? styles.selectedColorVariant : ""
                     }`}
@@ -405,6 +460,19 @@ export default function ProductHero({
                         setSelectedWaistSize(variant.waistSize);
                         setWaistSizeError("");
                         setCartMessage("");
+                        const item = createGa4Item(
+                          product,
+                          1,
+                          `Waist ${variant.waistSize}`
+                        );
+                        trackGa4Event("select_size", {
+                          size: variant.waistSize,
+                          ecommerce: {
+                            currency: GA4_CURRENCY,
+                            value: item.price,
+                            items: [item],
+                          },
+                        });
                       }}
                     >
                       {variant.waistSize}
@@ -432,6 +500,7 @@ export default function ProductHero({
                 target="_blank"
                 rel="noopener noreferrer"
                 className={`${styles.button} ${styles.buyNowButton}`}
+                onClick={handleWhatsAppClick}
               >
                 <Image
                   src="/whatsapp.svg"
@@ -465,6 +534,7 @@ export default function ProductHero({
               target="_blank"
               rel="noopener noreferrer"
               className={`${styles.button} ${styles.whatsappButton}`}
+              onClick={handleWhatsAppClick}
             >
               <Image
                 src="/whatsapp.svg"
@@ -513,6 +583,7 @@ export default function ProductHero({
             target="_blank"
             rel="noopener noreferrer"
             className={styles.mobileStickyBuyNowButton}
+            onClick={handleWhatsAppClick}
           >
             Show Interest
           </a>

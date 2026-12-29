@@ -63,6 +63,7 @@ export default async function ProductsPage({ params }: Props) {
         id: product.id,
         name: product.name,
         slug: product.slug,
+        type: product.type,
         price: product.price,
         originalPrice: product.originalPrice,
         discountPercent: product.discountPercent,

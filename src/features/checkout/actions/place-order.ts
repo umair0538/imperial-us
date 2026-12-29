@@ -1,18 +1,41 @@
 "use server";
 
-import { redirect } from "next/navigation";
 import { OrderService } from "@/lib/services/order.service";
 import { shippingAddressSchema } from "../validation/shipping-address.schema";
 import { clearGuestCartCookie, getCartOwner } from "@/features/cart/server/cart-session";
 
 import type { BuyNowSelection, ShippingAddress } from "../types/checkout";
 
+type PlaceOrderActionResult =
+  | { success: false; message: string }
+  | {
+      success: true;
+      data: {
+        orderId: string;
+        orderNumber: string;
+        redirectUrl: string;
+        purchase: {
+          transaction_id: string;
+          value: number;
+          shipping: number;
+          tax: number;
+          items: {
+            item_id: string;
+            item_name: string;
+            price: number;
+            quantity: number;
+            item_variant?: string;
+          }[];
+        };
+      };
+    };
+
 export async function placeOrder(
   address: ShippingAddress,
   buyNowSelection?: BuyNowSelection,
   guestCheckout = false,
   voucherCode?: string
-) {
+): Promise<PlaceOrderActionResult> {
   const validatedAddress = shippingAddressSchema.safeParse(address);
   if (!validatedAddress.success) {
     return {
@@ -70,18 +93,29 @@ export async function placeOrder(
   );
 
   if (!result.success || result.data === undefined) {
-    return result;
-  }
-
-  if (userId !== null) {
-    redirect(`/account/orders/${result.data.orderId}`);
+    return {
+      success: false as const,
+      message: "message" in result
+        ? result.message
+        : "Unable to place your order.",
+    };
   }
 
   if (guestCartId && buyNowSelection === undefined) {
     await clearGuestCartCookie();
   }
 
-  redirect(`/checkout/success?orderNumber=${encodeURIComponent(result.data.orderNumber)}`);
+  const redirectUrl = userId !== null
+    ? `/account/orders/${encodeURIComponent(result.data.orderId)}`
+    : `/checkout/success?orderNumber=${encodeURIComponent(result.data.orderNumber)}`;
+
+  return {
+    success: true as const,
+    data: {
+      ...result.data,
+      redirectUrl,
+    },
+  };
 }
 
 export async function applyVoucher(
