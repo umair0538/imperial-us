@@ -14,7 +14,7 @@ export default function ReviewSummary({
 
       <div className="flex flex-col gap-8 md:flex-row">
 
-        <div className="w-100 text-center">
+        <div className="w-full text-center">
 
           <div className="text-5xl font-bold">
 
@@ -38,7 +38,7 @@ export default function ReviewSummary({
 
         </div>
 
-        <div className="flex-1 space-y-4">
+        <div className="hidden flex-1 space-y-4 md:block">
 
           {[5, 4, 3, 2, 1].map((rating) => {
 

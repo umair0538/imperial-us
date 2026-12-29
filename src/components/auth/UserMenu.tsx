@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { UserRound } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import styles from "./UserMenu.module.css";
 
@@ -30,11 +31,21 @@ export default function UserMenu() {
     router.refresh();
   };
 
-  if (!email) return <Link className={styles.link} href="/login">Sign in</Link>;
+  if (!email) {
+    return (
+      <Link className={styles.link} href="/login" aria-label="Sign in">
+        <UserRound className={styles.mobileIcon} aria-hidden="true" />
+        <span className={styles.label}>Sign in</span>
+      </Link>
+    );
+  }
 
   return (
     <div className={styles.menu}>
-      <Link className={styles.link} href="/account">Account</Link>
+      <Link className={styles.link} href="/account" aria-label="Account">
+        <UserRound className={styles.mobileIcon} aria-hidden="true" />
+        <span className={styles.label}>Account</span>
+      </Link>
     </div>
   );
 }

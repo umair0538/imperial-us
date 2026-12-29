@@ -15,7 +15,10 @@ interface Props {
 
 export default function ProductReviews({ reviewSummary, reviews }: Props) {
   return (
-    <section className={styles.section}>
+    <section
+      id="customer-reviews"
+      className={`${styles.section} ${styles.reviewsSection}`}
+    >
       <div className="container" style={{maxWidth:"60rem"}}>
 
         <motion.div

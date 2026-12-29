@@ -7,6 +7,7 @@ import {
   ChevronLeft,
   ChevronRight,
   PackageCheck,
+  Star,
   Truck,
   Zap,
 } from "lucide-react";
@@ -25,6 +26,8 @@ import { formatPKR } from "@/lib/utils/format-pkr";
 interface Props {
   product: Product;
   initialWaistSize?: number;
+  rating?: number;
+  reviewCount: number;
 }
 
 const beltColorVariants = [
@@ -51,6 +54,8 @@ const beltColorVariants = [
 export default function ProductHero({
   product,
   initialWaistSize,
+  rating,
+  reviewCount,
 }: Props) {
   const router = useRouter();
   const galleryItems = [
@@ -281,6 +286,34 @@ export default function ProductHero({
 
         {/* RIGHT COLUMN */}
         <div className={styles.info}>
+          {rating !== undefined && (
+            <button
+              type="button"
+              className={styles.mobileRating}
+              aria-label={`${rating.toFixed(1)} out of 5 stars, ${reviewCount} reviews`}
+              onClick={() => {
+                document.getElementById("customer-reviews")?.scrollIntoView({
+                  behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+                    ? "auto"
+                    : "smooth",
+                });
+              }}
+            >
+              {Array.from({ length: 5 }, (_, index) => (
+                <Star
+                  key={index}
+                  aria-hidden="true"
+                  size={16}
+                  className={index < Math.round(rating)
+                    ? styles.mobileRatingStarFilled
+                    : styles.mobileRatingStar}
+                />
+              ))}
+              <span className={styles.mobileRatingCount}>
+                ({reviewCount})
+              </span>
+            </button>
+          )}
           <h1>{product.name}</h1>
           {product.subtitle && (
             <p className={styles.subtitle}>{product.subtitle}</p>

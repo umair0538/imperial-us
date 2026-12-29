@@ -1,5 +1,7 @@
 import ProductHero from "@/components/product/ProductHero";
+import ProductReviews from "@/components/product/ProductReviews";
 import { CatalogueService } from "@/lib/services/catalogue.service";
+import { ReviewService } from "@/lib/services/review.service";
 import { createPageMetadata } from "@/lib/seo/page-metadata";
 import { notFound } from 'next/navigation';
 
@@ -38,6 +40,11 @@ export default async function ProductPage({ params, searchParams }: Props) {
     notFound();
   }
 
+  const [reviewSummaryResult, reviews] = await Promise.all([
+    ReviewService.getReviewSummary(product.id),
+    ReviewService.getProductReviews(product.id),
+  ]);
+
   const requestedWaistSize = typeof query.waistSize === "string"
     ? Number(query.waistSize)
     : undefined;
@@ -52,7 +59,17 @@ export default async function ProductPage({ params, searchParams }: Props) {
         key={product.id}
         product={product} 
         initialWaistSize={initialWaistSize}
+        rating={reviewSummaryResult.data.total > 0
+          ? reviewSummaryResult.data.average
+          : undefined}
+        reviewCount={reviewSummaryResult.data.total}
       />
+      {reviewSummaryResult.data.total > 0 && (
+        <ProductReviews
+          reviewSummary={reviewSummaryResult.data}
+          reviews={reviews}
+        />
+      )}
     </main>
   );
 }

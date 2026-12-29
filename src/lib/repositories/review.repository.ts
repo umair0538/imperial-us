@@ -39,6 +39,8 @@ export class ReviewRepository {
       .select("rating")
       .eq("product_id", productId);
 
+    if (error) throw new Error(`Unable to load review summary: ${error.message}`);
+
     const ratings = data ?? [];
 
     const total = ratings.length;
