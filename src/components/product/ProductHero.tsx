@@ -20,13 +20,11 @@ import {
   getWhatsAppOrderLink,
 } from "@/lib/utils/whatsapp";
 import { useCart } from "@/features/cart/hooks/useCart";
-import CheckoutChoiceDialog from "@/features/checkout/components/CheckoutChoiceDialog";
 import { formatPKR } from "@/lib/utils/format-pkr";
 
 interface Props {
   product: Product;
   initialWaistSize?: number;
-  isAuthenticated: boolean;
 }
 
 const beltColorVariants = [
@@ -53,7 +51,6 @@ const beltColorVariants = [
 export default function ProductHero({
   product,
   initialWaistSize,
-  isAuthenticated,
 }: Props) {
   const router = useRouter();
   const galleryItems = [
@@ -76,8 +73,6 @@ export default function ProductHero({
   });
   const [cartMessage, setCartMessage] = useState("");
   const [waistSizeError, setWaistSizeError] = useState("");
-  const [checkoutChoiceUrl, setCheckoutChoiceUrl] = useState("");
-  const [showCheckoutChoice, setShowCheckoutChoice] = useState(false);
   const waistSizeRef = useRef<HTMLFieldSetElement>(null);
   const { isAdding } = useCart();
   const requiresWaistSize = product.type === "belt";
@@ -140,14 +135,7 @@ export default function ProductHero({
       params.set("waistSize", String(selectedWaistSize));
     }
 
-    const checkoutUrl = `/checkout?${params.toString()}`;
-    if (isAuthenticated) {
-      router.push(checkoutUrl);
-      return;
-    }
-
-    setCheckoutChoiceUrl(checkoutUrl);
-    setShowCheckoutChoice(true);
+    router.push(`/checkout?${params.toString()}`);
   }
 
   const featureItems = product.type === "belt"
@@ -289,11 +277,6 @@ export default function ProductHero({
             )}
           </div>
 
-          <CheckoutChoiceDialog
-            checkoutUrl={checkoutChoiceUrl}
-            open={showCheckoutChoice}
-            onClose={() => setShowCheckoutChoice(false)}
-          />
         </div>
 
         {/* RIGHT COLUMN */}

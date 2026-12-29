@@ -1,7 +1,6 @@
 import ProductHero from "@/components/product/ProductHero";
 import { CatalogueService } from "@/lib/services/catalogue.service";
 import { createPageMetadata } from "@/lib/seo/page-metadata";
-import { createClient } from "@/lib/supabase/server";
 import { notFound } from 'next/navigation';
 
 interface Props {
@@ -47,16 +46,12 @@ export default async function ProductPage({ params, searchParams }: Props) {
     && [30, 32, 34, 36, 38, 40, 42, 44, 46].includes(requestedWaistSize)
     ? requestedWaistSize
     : undefined;
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-
   return (
     <main>
       <ProductHero 
         key={product.id}
         product={product} 
         initialWaistSize={initialWaistSize}
-        isAuthenticated={Boolean(user)}
       />
     </main>
   );

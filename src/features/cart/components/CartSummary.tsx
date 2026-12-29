@@ -2,12 +2,9 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
 import { ArrowRight } from "lucide-react";
 import { useCartDrawer } from "../context/CartDrawerContext";
 import { formatPKR } from "@/lib/utils/format-pkr";
-import { createClient } from "@/lib/supabase/client";
-import CheckoutChoiceDialog from "@/features/checkout/components/CheckoutChoiceDialog";
 
 interface CartSummaryProps {
   subtotal: number;
@@ -37,36 +34,10 @@ export default function CartSummary({
   const total = subtotal + shipping + tax - discount;
   const router = useRouter();
   const { closeCart } = useCartDrawer();
-  const [showCheckoutChoice, setShowCheckoutChoice] = useState(false);
-  const [isCheckingAuth, setIsCheckingAuth] = useState(false);
-  const [checkoutError, setCheckoutError] = useState("");
 
-  async function handleCheckout() {
-    if (isCheckingAuth) return;
-
-    setCheckoutError("");
-    setIsCheckingAuth(true);
-
-    try {
-      const { data: { user }, error } = await createClient().auth.getUser();
-      if (error && error.name !== "AuthSessionMissingError") {
-        console.error("Unable to check authentication before checkout:", error);
-        setCheckoutError("Unable to verify your sign-in status. Please try again.");
-        return;
-      }
-
-      if (user) {
-        closeCart();
-        router.push(checkoutHref);
-      } else {
-        setShowCheckoutChoice(true);
-      }
-    } catch (error) {
-      console.error("Unable to check authentication before checkout:", error);
-      setCheckoutError("Unable to verify your sign-in status. Please try again.");
-    } finally {
-      setIsCheckingAuth(false);
-    }
+  function handleCheckout() {
+    closeCart();
+    router.push(checkoutHref);
   }
 
   return (
@@ -157,7 +128,7 @@ export default function CartSummary({
         {showCheckoutButton && (
           <button
             type="button"
-            disabled={loading || isCheckingAuth || Boolean(checkoutBlockedMessage)}
+            disabled={loading || Boolean(checkoutBlockedMessage)}
             onClick={handleCheckout}
             className="
               flex
@@ -180,8 +151,6 @@ export default function CartSummary({
           >
             {loading ? (
               "Loading..."
-            ) : isCheckingAuth ? (
-              "Checking..."
             ) : (
               <>
                 CHECKOUT
@@ -192,23 +161,12 @@ export default function CartSummary({
         )}
       </div>
 
-      {checkoutError && (
-        <p className="mt-3 text-sm text-red-600" role="alert">
-          {checkoutError}
-        </p>
-      )}
       {checkoutBlockedMessage && (
         <p className="mt-3 text-sm text-amber-700" role="status">
           {checkoutBlockedMessage}
         </p>
       )}
 
-      <CheckoutChoiceDialog
-        checkoutUrl={checkoutHref}
-        open={showCheckoutChoice}
-        onClose={() => setShowCheckoutChoice(false)}
-        onNavigate={closeCart}
-      />
     </div>
   );
 }

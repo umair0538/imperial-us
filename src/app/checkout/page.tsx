@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import type { CartItem } from "@/features/cart/types/cart";
 import CheckoutPageContent from "@/features/checkout/components/CheckoutPageContent";
 import type { BuyNowSelection } from "@/features/checkout/types/checkout";
@@ -10,7 +10,6 @@ interface CheckoutPageProps {
   searchParams: Promise<{
     buyNow?: string | string[];
     waistSize?: string | string[];
-    guest?: string | string[];
   }>;
 }
 
@@ -83,17 +82,9 @@ export default async function CheckoutPage({ searchParams }: CheckoutPageProps) 
     productSlug: product.slug,
     ...(variant.waistSize === undefined ? {} : { waistSize: variant.waistSize }),
   };
-  const returnParams = new URLSearchParams({ buyNow: product.slug });
-  if (variant.waistSize !== undefined) {
-    returnParams.set("waistSize", String(variant.waistSize));
-  }
-
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  const isGuestCheckout = !user && query.guest === "1";
-  if (!user && !isGuestCheckout) {
-    redirect(`/login?next=${encodeURIComponent(`/checkout?${returnParams.toString()}`)}`);
-  }
+  const isGuestCheckout = !user;
 
   const buyNowItem: CartItem = {
     id: `buy-now-${product.id}-${variant.id}`,
