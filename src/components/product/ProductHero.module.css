@@ -542,6 +542,10 @@
   display: none;
 }
 
+.mobileFloatingWhatsapp {
+  display: none;
+}
+
 .cartMessage {
   margin-top: 12px;
   font-size: .9rem;
@@ -674,6 +678,24 @@
   .mobileStickyBuyNowButton:disabled {
     cursor: not-allowed;
     opacity: .55;
+  }
+
+  .mobileFloatingWhatsapp {
+    position: fixed;
+    z-index: 21;
+    right: 20px;
+    bottom: calc(104px + env(safe-area-inset-bottom));
+    display: grid;
+    width: 52px;
+    height: 52px;
+    place-items: center;
+    border-radius: 50%;
+    background: #25d366;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, .24);
+  }
+
+  .mobileFloatingWhatsapp .whatsappIcon {
+    filter: brightness(0) invert(1);
   }
 }
 

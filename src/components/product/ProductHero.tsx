@@ -603,6 +603,23 @@ export default function ProductHero({
           </button>
         )}
       </div>
+      <a
+        href={product.launchingSoon ? interestLink : whatsappLink}
+        target="_blank"
+        rel="noopener noreferrer"
+        className={styles.mobileFloatingWhatsapp}
+        aria-label="Chat with us on WhatsApp"
+        onClick={handleWhatsAppClick}
+      >
+        <Image
+          src="/whatsapp.svg"
+          alt=""
+          width={28}
+          height={28}
+          unoptimized
+          className={styles.whatsappIcon}
+        />
+      </a>
     </section>
   );
 }
