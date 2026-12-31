@@ -63,15 +63,15 @@ export default function ProductHero({
   reviewCount,
 }: Props) {
   const router = useRouter();
-  const signatureRevealVideo = product.slug === "signature-statesman-belt"
-    ? product.videos.find(({ src }) => src.includes("/statesman/signature/reveal"))
+  const featuredBeltVideo = product.type === "belt"
+    ? product.videos.find(({ src }) => src.endsWith("/reveal-optimized.mp4"))
     : undefined;
   const galleryItems = [
-    ...(signatureRevealVideo && product.images[0]
+    ...(featuredBeltVideo && product.images[0]
       ? [
           {
             type: "featured-video" as const,
-            src: signatureRevealVideo.src,
+            src: featuredBeltVideo.src,
             poster: product.images[0],
           },
           ...product.images.slice(1).map((src) => ({
@@ -81,7 +81,7 @@ export default function ProductHero({
         ]
       : product.images.map((src) => ({ type: "image" as const, src }))),
     ...product.videos
-      .filter(({ src }) => src !== signatureRevealVideo?.src)
+      .filter(({ src }) => src !== featuredBeltVideo?.src)
       .map(({ src, thumbnail }) => ({
         type: "video" as const,
         src,
@@ -89,12 +89,12 @@ export default function ProductHero({
       })),
   ];
   const galleryTrackRef = useRef<HTMLDivElement>(null);
-  const signaturePosterRef = useRef<HTMLImageElement>(null);
-  const signatureVideoPlayAttemptedRef = useRef(false);
+  const featuredPosterRef = useRef<HTMLImageElement>(null);
+  const featuredVideoPlayAttemptedRef = useRef(false);
   const [activeGalleryIndex, setActiveGalleryIndex] = useState(0);
-  const [signaturePosterLoaded, setSignaturePosterLoaded] = useState(false);
-  const [signatureVideoObjectUrl, setSignatureVideoObjectUrl] = useState("");
-  const [signatureVideoPlaying, setSignatureVideoPlaying] = useState(false);
+  const [featuredPosterLoaded, setFeaturedPosterLoaded] = useState(false);
+  const [featuredVideoObjectUrl, setFeaturedVideoObjectUrl] = useState("");
+  const [featuredVideoPlaying, setFeaturedVideoPlaying] = useState(false);
   const [selectedWaistSize, setSelectedWaistSize] = useState<number | null>(() => {
     const variant = product.variants.find(
       (item) => item.waistSize === initialWaistSize
@@ -130,21 +130,21 @@ export default function ProductHero({
     selectedWaistSize ?? undefined
   );
   const interestLink = getWhatsAppInterestLink(product);
-  const signatureVideoSrc = signatureRevealVideo?.src;
+  const featuredVideoSrc = featuredBeltVideo?.src;
 
   useEffect(() => {
-    if (!signatureVideoSrc) return;
+    if (!featuredVideoSrc) return;
 
-    const poster = signaturePosterRef.current;
+    const poster = featuredPosterRef.current;
     if (poster?.complete && poster.naturalWidth > 0) {
-      setSignaturePosterLoaded(true);
+      setFeaturedPosterLoaded(true);
     }
-  }, [signatureVideoSrc]);
+  }, [featuredVideoSrc]);
 
   useEffect(() => {
-    if (!signaturePosterLoaded || !signatureVideoSrc) return;
+    if (!featuredPosterLoaded || !featuredVideoSrc) return;
 
-    const videoSrc = signatureVideoSrc;
+    const videoSrc = featuredVideoSrc;
     const controller = new AbortController();
     let objectUrl: string | undefined;
 
@@ -166,10 +166,10 @@ export default function ProductHero({
         }
 
         objectUrl = URL.createObjectURL(videoBlob);
-        setSignatureVideoObjectUrl(objectUrl);
+        setFeaturedVideoObjectUrl(objectUrl);
       } catch (error) {
         if (controller.signal.aborted) return;
-        console.error("Unable to download the Signature belt gallery video.", error);
+        console.error("Unable to download the featured belt gallery video.", error);
       }
     }
 
@@ -179,7 +179,7 @@ export default function ProductHero({
       controller.abort();
       if (objectUrl) URL.revokeObjectURL(objectUrl);
     };
-  }, [signaturePosterLoaded, signatureVideoSrc]);
+  }, [featuredPosterLoaded, featuredVideoSrc]);
 
   useEffect(() => {
     if (lastViewedProductId.current === product.id) return;
@@ -348,7 +348,7 @@ export default function ProductHero({
                   {item.type === "featured-video" ? (
                     <div className={styles.featuredVideoSlide}>
                       <Image
-                        ref={signaturePosterRef}
+                        ref={featuredPosterRef}
                         src={item.poster}
                         alt={`${product.name}, image 1`}
                         width={650}
@@ -356,35 +356,35 @@ export default function ProductHero({
                         sizes="(max-width: 900px) 90vw, 45vw"
                         loading={index === 0 ? "eager" : "lazy"}
                         fetchPriority={index === 0 ? "high" : "auto"}
-                        onLoad={() => setSignaturePosterLoaded(true)}
+                        onLoad={() => setFeaturedPosterLoaded(true)}
                       />
-                      {signatureVideoObjectUrl && (
+                      {featuredVideoObjectUrl && (
                         <video
                           className={`${styles.featuredVideo} ${
-                            signatureVideoPlaying
+                            featuredVideoPlaying
                               ? styles.featuredVideoPlaying
                               : ""
                           }`}
-                          src={signatureVideoObjectUrl}
+                          src={featuredVideoObjectUrl}
                           poster={item.poster}
                           playsInline
                           autoPlay
                           muted
                           loop
                           onCanPlay={(event) => {
-                            if (signatureVideoPlayAttemptedRef.current) return;
-                            signatureVideoPlayAttemptedRef.current = true;
+                            if (featuredVideoPlayAttemptedRef.current) return;
+                            featuredVideoPlayAttemptedRef.current = true;
                             void event.currentTarget.play().catch((error: unknown) => {
                               console.error(
-                                "Unable to autoplay the Signature belt gallery video.",
+                                "Unable to autoplay the featured belt gallery video.",
                                 error
                               );
                             });
                           }}
-                          onPlaying={() => setSignatureVideoPlaying(true)}
+                          onPlaying={() => setFeaturedVideoPlaying(true)}
                           onError={(event) => {
                             console.error(
-                              "Unable to play the Signature belt gallery video.",
+                              "Unable to play the featured belt gallery video.",
                               event.currentTarget.error
                             );
                           }}
