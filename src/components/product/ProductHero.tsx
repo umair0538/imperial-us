@@ -63,16 +63,38 @@ export default function ProductHero({
   reviewCount,
 }: Props) {
   const router = useRouter();
+  const signatureRevealVideo = product.slug === "signature-statesman-belt"
+    ? product.videos.find(({ src }) => src.includes("/statesman/signature/reveal"))
+    : undefined;
   const galleryItems = [
-    ...product.images.map((src) => ({ type: "image" as const, src })),
-    ...product.videos.map(({ src, thumbnail }) => ({
-      type: "video" as const,
-      src,
-      thumbnail,
-    })),
+    ...(signatureRevealVideo && product.images[0]
+      ? [
+          {
+            type: "featured-video" as const,
+            src: signatureRevealVideo.src,
+            poster: product.images[0],
+          },
+          ...product.images.slice(1).map((src) => ({
+            type: "image" as const,
+            src,
+          })),
+        ]
+      : product.images.map((src) => ({ type: "image" as const, src }))),
+    ...product.videos
+      .filter(({ src }) => src !== signatureRevealVideo?.src)
+      .map(({ src, thumbnail }) => ({
+        type: "video" as const,
+        src,
+        thumbnail,
+      })),
   ];
   const galleryTrackRef = useRef<HTMLDivElement>(null);
+  const signaturePosterRef = useRef<HTMLImageElement>(null);
+  const signatureVideoPlayAttemptedRef = useRef(false);
   const [activeGalleryIndex, setActiveGalleryIndex] = useState(0);
+  const [signaturePosterLoaded, setSignaturePosterLoaded] = useState(false);
+  const [signatureVideoObjectUrl, setSignatureVideoObjectUrl] = useState("");
+  const [signatureVideoPlaying, setSignatureVideoPlaying] = useState(false);
   const [selectedWaistSize, setSelectedWaistSize] = useState<number | null>(() => {
     const variant = product.variants.find(
       (item) => item.waistSize === initialWaistSize
@@ -108,6 +130,56 @@ export default function ProductHero({
     selectedWaistSize ?? undefined
   );
   const interestLink = getWhatsAppInterestLink(product);
+  const signatureVideoSrc = signatureRevealVideo?.src;
+
+  useEffect(() => {
+    if (!signatureVideoSrc) return;
+
+    const poster = signaturePosterRef.current;
+    if (poster?.complete && poster.naturalWidth > 0) {
+      setSignaturePosterLoaded(true);
+    }
+  }, [signatureVideoSrc]);
+
+  useEffect(() => {
+    if (!signaturePosterLoaded || !signatureVideoSrc) return;
+
+    const videoSrc = signatureVideoSrc;
+    const controller = new AbortController();
+    let objectUrl: string | undefined;
+
+    async function downloadVideo() {
+      try {
+        const response = await fetch(videoSrc, {
+          signal: controller.signal,
+        });
+        if (!response.ok) {
+          throw new Error(
+            `Video download failed with status ${response.status}.`
+          );
+        }
+
+        const videoBlob = await response.blob();
+        if (controller.signal.aborted) return;
+        if (videoBlob.size === 0) {
+          throw new Error("The downloaded gallery video is empty.");
+        }
+
+        objectUrl = URL.createObjectURL(videoBlob);
+        setSignatureVideoObjectUrl(objectUrl);
+      } catch (error) {
+        if (controller.signal.aborted) return;
+        console.error("Unable to download the Signature belt gallery video.", error);
+      }
+    }
+
+    void downloadVideo();
+
+    return () => {
+      controller.abort();
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+    };
+  }, [signaturePosterLoaded, signatureVideoSrc]);
 
   useEffect(() => {
     if (lastViewedProductId.current === product.id) return;
@@ -273,7 +345,54 @@ export default function ProductHero({
                   }`}
                   key={`${item.type}-${index}-${item.src}`}
                 >
-                  {item.type === "image" ? (
+                  {item.type === "featured-video" ? (
+                    <div className={styles.featuredVideoSlide}>
+                      <Image
+                        ref={signaturePosterRef}
+                        src={item.poster}
+                        alt={`${product.name}, image 1`}
+                        width={650}
+                        height={650}
+                        sizes="(max-width: 900px) 90vw, 45vw"
+                        loading={index === 0 ? "eager" : "lazy"}
+                        fetchPriority={index === 0 ? "high" : "auto"}
+                        onLoad={() => setSignaturePosterLoaded(true)}
+                      />
+                      {signatureVideoObjectUrl && (
+                        <video
+                          className={`${styles.featuredVideo} ${
+                            signatureVideoPlaying
+                              ? styles.featuredVideoPlaying
+                              : ""
+                          }`}
+                          src={signatureVideoObjectUrl}
+                          poster={item.poster}
+                          playsInline
+                          autoPlay
+                          muted
+                          loop
+                          onCanPlay={(event) => {
+                            if (signatureVideoPlayAttemptedRef.current) return;
+                            signatureVideoPlayAttemptedRef.current = true;
+                            void event.currentTarget.play().catch((error: unknown) => {
+                              console.error(
+                                "Unable to autoplay the Signature belt gallery video.",
+                                error
+                              );
+                            });
+                          }}
+                          onPlaying={() => setSignatureVideoPlaying(true)}
+                          onError={(event) => {
+                            console.error(
+                              "Unable to play the Signature belt gallery video.",
+                              event.currentTarget.error
+                            );
+                          }}
+                          aria-hidden="true"
+                        />
+                      )}
+                    </div>
+                  ) : item.type === "image" ? (
                     <Image
                       src={item.src}
                       alt={`${product.name}, image ${index + 1}`}
