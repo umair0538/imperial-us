@@ -1,3 +1,4 @@
+import { catalogueClient } from "@/lib/supabase/catalogue";
 import { createClient } from "@/lib/supabase/server";
 import { ReviewFormData } from "@/features/review/validation/review.schema";
 
@@ -6,9 +7,7 @@ export class ReviewRepository {
   static async getProductReviews(
     productId: string
   ) {
-    const supabase = await createClient();
-
-    const { data, error } = await supabase
+    const { data, error } = await catalogueClient
       .from("reviews")
       .select(`
         id,
@@ -32,9 +31,7 @@ export class ReviewRepository {
   static async getReviewSummary(
     productId: string
   ) {
-    const supabase = await createClient();
-
-    const { data, error } = await supabase
+    const { data, error } = await catalogueClient
       .from("reviews")
       .select("rating")
       .eq("product_id", productId);
