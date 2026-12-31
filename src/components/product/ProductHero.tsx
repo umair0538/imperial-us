@@ -280,7 +280,8 @@ export default function ProductHero({
                       width={650}
                       height={650}
                       sizes="(max-width: 900px) 90vw, 45vw"
-                      priority={index === 0}
+                      loading={index === 0 ? "eager" : "lazy"}
+                      fetchPriority={index === 0 ? "high" : "auto"}
                     />
                   ) : (
                     <video

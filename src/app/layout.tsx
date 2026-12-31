@@ -5,6 +5,7 @@ import "./globals.css";
 import Navbar from "@/components/Navbar/Navbar";
 import Footer from "@/components/layout/Footer";
 import { Analytics } from "@vercel/analytics/next";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import QueryProvider from "@/providers/QueryProvider";
 import { CartDrawerProvider } from "@/features/cart/context/CartDrawerContext";
 import CartDrawer from "@/features/cart/components/CartDrawer";
@@ -86,6 +87,7 @@ export default function RootLayout({
         <MetaPixelPageView />
         <QueryProvider>
           <Analytics />
+          <SpeedInsights />
           <CartDrawerProvider>
             <Navbar />
             <CartDrawer />
@@ -93,25 +95,33 @@ export default function RootLayout({
           </CartDrawerProvider>
           <Footer />
         </QueryProvider>
-        <Script id="google-tag-manager" strategy="afterInteractive">
-          {`(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
-            new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
-            j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
-            'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
-            })(window,document,'script','dataLayer','GTM-PBKJFJ39');`}
+        <Script id="google-tag-manager-init" strategy="beforeInteractive">
+          {`window.dataLayer = window.dataLayer || [];
+            window.dataLayer.push({
+              'gtm.start': new Date().getTime(),
+              event: 'gtm.js'
+            });`}
         </Script>
-        <Script id="meta-pixel" strategy="afterInteractive">
+        <Script
+          id="google-tag-manager"
+          src="https://www.googletagmanager.com/gtm.js?id=GTM-PBKJFJ39"
+          strategy="lazyOnload"
+        />
+        <Script id="meta-pixel-init" strategy="beforeInteractive">
           {`!function(f,b,e,v,n,t,s)
             {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
             n.callMethod.apply(n,arguments):n.queue.push(arguments)};
             if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
-            n.queue=[];t=b.createElement(e);t.async=!0;
-            t.src=v;s=b.getElementsByTagName(e)[0];
-            s.parentNode.insertBefore(t,s)}(window, document,'script',
+            n.queue=[];}(window, document,'script',
             'https://connect.facebook.net/en_US/fbevents.js');
             fbq('init', '937822549358781');
             fbq('track', 'PageView');`}
         </Script>
+        <Script
+          id="meta-pixel"
+          src="https://connect.facebook.net/en_US/fbevents.js"
+          strategy="lazyOnload"
+        />
       </body>
     </html>
   );
