@@ -30,7 +30,6 @@ import {
 
 interface Props {
   product: Product;
-  initialWaistSize?: number;
   rating?: number;
   reviewCount: number;
 }
@@ -58,7 +57,6 @@ const beltColorVariants = [
 
 export default function ProductHero({
   product,
-  initialWaistSize,
   rating,
   reviewCount,
 }: Props) {
@@ -95,14 +93,7 @@ export default function ProductHero({
   const [featuredPosterLoaded, setFeaturedPosterLoaded] = useState(false);
   const [featuredVideoObjectUrl, setFeaturedVideoObjectUrl] = useState("");
   const [featuredVideoPlaying, setFeaturedVideoPlaying] = useState(false);
-  const [selectedWaistSize, setSelectedWaistSize] = useState<number | null>(() => {
-    const variant = product.variants.find(
-      (item) => item.waistSize === initialWaistSize
-    );
-    return variant?.waistSize !== undefined && variant.stock > 0
-      ? variant.waistSize
-      : null;
-  });
+  const [selectedWaistSize, setSelectedWaistSize] = useState<number | null>(null);
   const [cartMessage, setCartMessage] = useState("");
   const [waistSizeError, setWaistSizeError] = useState("");
   const waistSizeRef = useRef<HTMLFieldSetElement>(null);

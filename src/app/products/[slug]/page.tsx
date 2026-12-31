@@ -9,9 +9,12 @@ interface Props {
   params: Promise<{
     slug: string;
   }>;
-  searchParams: Promise<{
-    waistSize?: string | string[];
-  }>;
+}
+
+export const revalidate = 300;
+
+export function generateStaticParams() {
+  return [];
 }
 
 export async function generateMetadata({
@@ -32,8 +35,8 @@ export async function generateMetadata({
   });
 }
 
-export default async function ProductPage({ params, searchParams }: Props) {
-  const [{ slug }, query] = await Promise.all([params, searchParams]);
+export default async function ProductPage({ params }: Props) {
+  const { slug } = await params;
   const product = await CatalogueService.getProductBySlug(slug);
 
   if (!product) {
@@ -45,20 +48,11 @@ export default async function ProductPage({ params, searchParams }: Props) {
     ReviewService.getProductReviews(product.id),
   ]);
 
-  const requestedWaistSize = typeof query.waistSize === "string"
-    ? Number(query.waistSize)
-    : undefined;
-  const initialWaistSize = requestedWaistSize !== undefined
-    && Number.isInteger(requestedWaistSize)
-    && [30, 32, 34, 36, 38, 40, 42, 44, 46].includes(requestedWaistSize)
-    ? requestedWaistSize
-    : undefined;
   return (
     <main>
       <ProductHero 
         key={product.id}
         product={product} 
-        initialWaistSize={initialWaistSize}
         rating={reviewSummaryResult.data.total > 0
           ? reviewSummaryResult.data.average
           : undefined}
