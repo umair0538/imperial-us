@@ -102,6 +102,14 @@ export default function CheckoutPageContent({
         items,
       },
     });
+
+    const total = getGa4ItemsValue(items);
+    if (typeof window !== "undefined" && window.fbq) {
+      window.fbq("track", "InitiateCheckout", {
+        currency: GA4_CURRENCY,
+        value: total,
+      });
+    }
   }, [
     buyNowItem,
     checkoutItems,
@@ -164,6 +172,12 @@ export default function CheckoutPageContent({
         currency: GA4_CURRENCY,
       },
     });
+    if (typeof window !== "undefined" && window.fbq) {
+      window.fbq("track", "Purchase", {
+        currency: GA4_CURRENCY,
+        value: result.data.purchase.value,
+      });
+    }
     router.replace(result.data.redirectUrl);
   };
 
