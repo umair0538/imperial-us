@@ -446,7 +446,7 @@ export default function ProductHero({
           {rating !== undefined && (
             <button
               type="button"
-              className={styles.mobileRating}
+              className={styles.ratingSummary}
               aria-label={`${rating.toFixed(1)} out of 5 stars, ${reviewCount} reviews`}
               onClick={() => {
                 document.getElementById("customer-reviews")?.scrollIntoView({
@@ -462,11 +462,11 @@ export default function ProductHero({
                   aria-hidden="true"
                   size={16}
                   className={index < Math.round(rating)
-                    ? styles.mobileRatingStarFilled
-                    : styles.mobileRatingStar}
+                    ? styles.ratingSummaryStarFilled
+                    : styles.ratingSummaryStar}
                 />
               ))}
-              <span className={styles.mobileRatingCount}>
+              <span className={styles.ratingSummaryCount}>
                 ({reviewCount})
               </span>
             </button>
