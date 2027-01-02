@@ -52,6 +52,19 @@ Guest checkout requires the guest-order and guest-cart migrations and a server-o
 
 Order confirmation emails are sent to the checkout email for guest and signed-in orders through Resend. Set the server-only `RESEND_API_KEY` in `.env.local` and deployment settings, and verify `updates.shopimperialus.com` in Resend before sending from `noreply@updates.shopimperialus.com`. Email delivery failures are logged and do not undo a placed order.
 
+## Order completion
+
+Apply `supabase/migrations/20270102120000_allow_guest_reviews.sql` and `supabase/migrations/20270102133000_add_review_discovery_source.sql` to enable guest reviews and store optional review discovery sources. Configure a strong, server-only `INTERNAL_API_SECRET` in `.env.local` and deployment settings. Call `POST /api/internal/orders/complete` with `Authorization: Bearer <INTERNAL_API_SECRET>` and a JSON body containing the order ID:
+
+```bash
+curl -X POST http://localhost:3000/api/internal/orders/complete \
+  -H "Authorization: Bearer $INTERNAL_API_SECRET" \
+  -H "Content-Type: application/json" \
+  -d '{"orderId":"<order-uuid>"}'
+```
+
+The endpoint marks the order delivered, records its delivery event, and sends a thank-you email with a signed review link for each item. Review links work without an account and expire 90 days after delivery. Repeated calls are safe to retry; email delivery failures return an error without reverting the delivery status.
+
 ## Vouchers
 
 Apply `supabase/migrations/20261225020000_add_vouchers.sql` before using checkout vouchers. Vouchers are currently provisioned in the Supabase SQL Editor; there is no voucher-management screen.

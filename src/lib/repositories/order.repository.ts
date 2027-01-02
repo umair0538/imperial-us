@@ -218,6 +218,22 @@ export class OrderRepository {
       .single();
   }
 
+  static async markDelivered(orderId: string) {
+    const supabase = createAdminClient();
+
+    return supabase
+      .from("orders")
+      .update({
+        status: "delivered",
+        delivered_at: new Date().toISOString(),
+      })
+      .eq("id", orderId)
+      .neq("status", "delivered")
+      .neq("status", "cancelled")
+      .select("id")
+      .maybeSingle();
+  }
+
   static async findCurrentUserOrders(userId: string) {
     const supabase = await createClient();
 

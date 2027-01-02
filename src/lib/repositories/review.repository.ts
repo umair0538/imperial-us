@@ -1,5 +1,6 @@
 import { catalogueClient } from "@/lib/supabase/catalogue";
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { ReviewFormData } from "@/features/review/validation/review.schema";
 
 export class ReviewRepository {
@@ -105,6 +106,60 @@ export class ReviewRepository {
       .eq("id", orderItemId)
       .eq("orders.user_id", userId)
       .single();
+  }
+
+  static async getGuestReviewContext(orderItemId: string) {
+    const supabase = createAdminClient();
+
+    return supabase
+      .from("order_items")
+      .select(`
+        id,
+        product_id,
+        orders!inner(
+          id,
+          status,
+          shipping_address
+        )
+      `)
+      .eq("id", orderItemId)
+      .single();
+  }
+
+  static async getReviewForOrderItem(orderItemId: string) {
+    const supabase = createAdminClient();
+
+    return supabase
+      .from("reviews")
+      .select("id")
+      .eq("order_item_id", orderItemId)
+      .maybeSingle();
+  }
+
+  static async createGuestReview(data: {
+    productId: string;
+    orderItemId: string;
+    reviewerName: string;
+    rating: number;
+    title?: string;
+    discoverySource: string | null;
+    comment: string;
+  }) {
+    const supabase = createAdminClient();
+
+    return supabase
+      .from("reviews")
+      .insert({
+        product_id: data.productId,
+        order_item_id: data.orderItemId,
+        user_id: null,
+        reviewer_name: data.reviewerName,
+        rating: data.rating,
+        title: data.title,
+        discovery_source: data.discoverySource,
+        comment: data.comment,
+        verified_purchase: true,
+      });
   }
 
   static async createReview(data: {

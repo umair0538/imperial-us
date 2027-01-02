@@ -60,3 +60,34 @@ export async function createReview(
     message: "Review submitted successfully.",
   };
 }
+
+export async function createGuestReview(
+  token: string,
+  data: ReviewFormData
+) {
+  const parsed = reviewSchema.safeParse(data);
+
+  if (!parsed.success) {
+    return {
+      success: false,
+      errors: parsed.error.flatten(),
+    };
+  }
+
+  const result = await ReviewService.createGuestReview(token, parsed.data);
+  if (result.error) {
+    return {
+      success: false,
+      message: result.error.message,
+    };
+  }
+
+  if (result.data) {
+    revalidatePath(`/products/${result.data.productId}`);
+  }
+
+  return {
+    success: true,
+    message: "Review submitted successfully.",
+  };
+}

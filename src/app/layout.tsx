@@ -95,7 +95,7 @@ export default function RootLayout({
           </CartDrawerProvider>
           <Footer />
         </QueryProvider>
-        <Script id="google-tag-manager-init" strategy="beforeInteractive">
+        <Script id="google-tag-manager-init" strategy="afterInteractive">
           {`window.dataLayer = window.dataLayer || [];
             window.dataLayer.push({
               'gtm.start': new Date().getTime(),
@@ -107,7 +107,7 @@ export default function RootLayout({
           src="https://www.googletagmanager.com/gtm.js?id=GTM-PBKJFJ39"
           strategy="lazyOnload"
         />
-        <Script id="meta-pixel-init" strategy="beforeInteractive">
+        <Script id="meta-pixel-init" strategy="afterInteractive">
           {`!function(f,b,e,v,n,t,s)
             {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
             n.callMethod.apply(n,arguments):n.queue.push(arguments)};

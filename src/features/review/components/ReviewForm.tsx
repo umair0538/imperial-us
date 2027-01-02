@@ -1,10 +1,11 @@
 "use client";
 
-import { useTransition } from "react";
+import { useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 
 import Input from "@/components/ui/Input";
+import Select from "@/components/ui/Select";
 import Textarea from "@/components/ui/Textarea";
 
 import StarRating from "./StarRating";
@@ -14,15 +15,25 @@ import {
   ReviewFormData,
 } from "../validation/review.schema";
 
-import { createReview } from "../actions/create-review";
+import { createGuestReview, createReview } from "../actions/create-review";
 import { updateReview } from "../actions/update-review";
 
-interface Props {
-  mode: "create" | "edit";
+const discoverySourceOptions = [
+  { label: "Select an option (optional)", value: "" },
+  { label: "Facebook (Meta)", value: "Facebook (Meta)" },
+  { label: "Instagram", value: "Instagram" },
+  { label: "Google", value: "Google" },
+  { label: "Through a friend", value: "Through a friend" },
+];
 
-  orderItemId: string;
+interface Props {
+  mode: "create" | "edit" | "guest";
+
+  orderItemId?: string;
 
   reviewId?: string;
+
+  guestToken?: string;
 
   initialValues?: ReviewFormData;
 }
@@ -31,10 +42,13 @@ export default function ReviewForm({
   mode,
   orderItemId,
   reviewId,
+  guestToken,
   initialValues,
 }: Props) {
   const [isPending, startTransition] =
     useTransition();
+  const [message, setMessage] = useState("");
+  const [isError, setIsError] = useState(false);
 
   const {
     register,
@@ -48,7 +62,9 @@ export default function ReviewForm({
     defaultValues:
       initialValues ?? {
         rating: 5,
-        title: "",
+        ...(mode === "guest"
+          ? { discoverySource: "" }
+          : { title: "" }),
         comment: "",
       },
   });
@@ -59,17 +75,36 @@ export default function ReviewForm({
     data: ReviewFormData
   ) => {
     startTransition(async () => {
+      let result: { success: boolean; message?: string };
       if (mode === "create") {
-        await createReview(
-          orderItemId,
-          data
-        );
+        if (!orderItemId) {
+          setIsError(true);
+          setMessage("Unable to identify the purchased item.");
+          return;
+        }
+        result = await createReview(orderItemId, data);
+      } else if (mode === "guest") {
+        if (!guestToken) {
+          setIsError(true);
+          setMessage("This review link is invalid or has expired.");
+          return;
+        }
+        result = await createGuestReview(guestToken, data);
       } else {
-        await updateReview(
-          reviewId!,
-          data
-        );
+        if (!reviewId) {
+          setIsError(true);
+          setMessage("Unable to identify this review.");
+          return;
+        }
+        result = await updateReview(reviewId, data);
       }
+
+      setIsError(!result.success);
+      setMessage(result.message ?? (
+        result.success
+          ? "Review submitted successfully."
+          : "Unable to submit your review."
+      ));
     });
   };
 
@@ -80,9 +115,7 @@ export default function ReviewForm({
     >
       <div>
         <h2 className="font-serif text-3xl">
-          {mode === "create"
-            ? "Write a Review"
-            : "Edit Review"}
+          {mode === "edit" ? "Edit Review" : "Write a Review"}
         </h2>
 
         <p className="mt-2">
@@ -100,6 +133,7 @@ export default function ReviewForm({
           editable
           value={rating}
           size={28}
+          compactOnMobile
           onChange={(value) =>
             setValue("rating", value, {
               shouldDirty: true,
@@ -115,15 +149,27 @@ export default function ReviewForm({
         )}
       </div>
 
-      <Input
-        label="Title (Optional)"
-        error={errors.title?.message}
-        {...register("title")}
-      />
+      {mode !== "guest" && (
+        <Input
+          label="Title (Optional)"
+          error={errors.title?.message}
+          {...register("title")}
+        />
+      )}
+
+      {mode === "guest" && (
+        <Select
+          label="How did you find us? (Optional)"
+          options={discoverySourceOptions}
+          error={errors.discoverySource?.message}
+          {...register("discoverySource")}
+        />
+      )}
 
       <Textarea
         label="Review"
         rows={6}
+        placeholder="What do you like about the product?"
         error={errors.comment?.message}
         {...register("comment")}
       />
@@ -144,11 +190,19 @@ export default function ReviewForm({
         >
           {isPending
             ? "Saving..."
-            : mode === "create"
+            : mode !== "edit"
             ? "Submit Review"
             : "Update Review"}
         </button>
       </div>
+      {message && (
+        <p
+          role="status"
+          className={`text-sm ${isError ? "text-red-500" : "text-green-600"}`}
+        >
+          {message}
+        </p>
+      )}
     </form>
   );
 }

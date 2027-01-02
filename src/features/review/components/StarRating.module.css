@@ -1,0 +1,12 @@
+.button {
+  flex: 0 0 auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  line-height: 0;
+}
+
+.button:hover {
+  background: transparent;
+  color: inherit;
+}

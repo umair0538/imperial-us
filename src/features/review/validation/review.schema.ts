@@ -13,6 +13,11 @@ export const reviewSchema = z.object({
     .optional()
     .or(z.literal("")),
 
+  discoverySource: z
+    .enum(["Facebook (Meta)", "Instagram", "Google", "Through a friend"])
+    .optional()
+    .or(z.literal("")),
+
   comment: z
     .string()
     .trim()

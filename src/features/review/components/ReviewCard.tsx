@@ -1,7 +1,3 @@
-import {
-  BadgeCheck,
-} from "lucide-react";
-
 import StarRating from "./StarRating";
 
 import { ProductReview } from "../types/review";
@@ -34,31 +30,19 @@ export default function ReviewCard({
 
       </div>
 
-      <div className="mt-5">
+      <div className="mt-3 sm:mt-5">
 
         <h3 className="text-lg font-semibold">
 
-          {review.reviewer_name}
+          {review.reviewer_name.trim().split(/\s+/)[0]}
 
         </h3>
-
-        {review.verified_purchase && (
-
-          <div className="mt-2 flex items-center gap-2 text-sm">
-
-            <BadgeCheck size={16} />
-
-            Verified Purchase
-
-          </div>
-
-        )}
 
       </div>
 
       {review.title && (
 
-        <h4 className="mt-5 text-lg font-medium">
+        <h4 className="mt-3 text-lg font-medium sm:mt-5">
 
           {review.title}
 
@@ -66,7 +50,7 @@ export default function ReviewCard({
 
       )}
 
-      <p className="mt-3 whitespace-pre-line leading-7">
+      <p className="mt-2 whitespace-pre-line leading-7 sm:mt-3">
 
         {review.comment}
 
