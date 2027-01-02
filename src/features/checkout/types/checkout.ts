@@ -15,6 +15,7 @@ export interface ShippingAddress {
 
 export interface BuyNowSelection {
   productSlug: string;
+  quantity: number;
   waistSize?: number;
 }
 

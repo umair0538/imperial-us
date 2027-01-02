@@ -24,6 +24,8 @@ export class OrderService {
         || typeof buyNowSelection.productSlug !== "string"
         || !buyNowSelection.productSlug.trim()
         || buyNowSelection.productSlug.length > 120
+        || !Number.isSafeInteger(buyNowSelection.quantity)
+        || buyNowSelection.quantity < 1
       ) {
         return { message: "The selected product is invalid." };
       }
@@ -52,11 +54,16 @@ export class OrderService {
       if (!variant) {
         return { message: "The selected product variant is no longer available." };
       }
+      if (variant.stock < buyNowSelection.quantity) {
+        return {
+          message: "The selected product is no longer available in the requested quantity.",
+        };
+      }
 
       return {
         items: [{
           id: `buy-now-${product.id}-${variant.id}`,
-          quantity: 1,
+          quantity: buyNowSelection.quantity,
           product: {
             id: product.id,
             slug: product.slug,

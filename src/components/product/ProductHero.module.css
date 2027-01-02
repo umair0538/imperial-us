@@ -380,6 +380,14 @@
   gap: 8px;
 }
 
+.quantitySelector {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
 .whatsappButton {
   display: inline-flex;
   align-items: center;

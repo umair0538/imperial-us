@@ -9,6 +9,7 @@ import { createClient } from "@/lib/supabase/server";
 interface CheckoutPageProps {
   searchParams: Promise<{
     buyNow?: string | string[];
+    quantity?: string | string[];
     waistSize?: string | string[];
   }>;
 }
@@ -62,14 +63,24 @@ export default async function CheckoutPage({ searchParams }: CheckoutPageProps) 
   const waistSize = typeof query.waistSize === "string"
     ? Number(query.waistSize)
     : undefined;
+  const quantity = query.quantity === undefined
+    ? 1
+    : typeof query.quantity === "string"
+      ? Number(query.quantity)
+      : Number.NaN;
   const variant = product.variants.find(
     (item) => item.waistSize === waistSize
   );
+  const invalidQuantity = !Number.isSafeInteger(quantity)
+    || quantity < 1
+    || (typeof query.quantity === "string" && !/^[1-9]\d*$/.test(query.quantity));
   const invalidWaistSize = query.waistSize !== undefined
     && (typeof query.waistSize !== "string" || !Number.isInteger(waistSize));
 
   if (
-    invalidWaistSize
+    invalidQuantity
+    || (typeof query.quantity === "string" && quantity > (variant?.stock ?? 0))
+    || invalidWaistSize
     || (product.type === "belt" && waistSize === undefined)
     || (product.type !== "belt" && query.waistSize !== undefined)
     || !variant
@@ -80,6 +91,7 @@ export default async function CheckoutPage({ searchParams }: CheckoutPageProps) 
 
   const buyNowSelection: BuyNowSelection = {
     productSlug: product.slug,
+    quantity,
     ...(variant.waistSize === undefined ? {} : { waistSize: variant.waistSize }),
   };
   const supabase = await createClient();
@@ -88,7 +100,7 @@ export default async function CheckoutPage({ searchParams }: CheckoutPageProps) 
 
   const buyNowItem: CartItem = {
     id: `buy-now-${product.id}-${variant.id}`,
-    quantity: 1,
+    quantity,
     product: {
       id: product.id,
       slug: product.slug,

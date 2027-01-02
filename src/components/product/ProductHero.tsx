@@ -14,6 +14,7 @@ import {
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import styles from "./ProductHero.module.css";
+import QuantitySelector from "@/features/cart/components/QuantitySelector";
 import ProductSpecs from "./ProductSpecs";
 import type { Product } from "@/types/catalogue";
 import {
@@ -94,6 +95,7 @@ export default function ProductHero({
   const [featuredVideoObjectUrl, setFeaturedVideoObjectUrl] = useState("");
   const [featuredVideoPlaying, setFeaturedVideoPlaying] = useState(false);
   const [selectedWaistSize, setSelectedWaistSize] = useState<number | null>(null);
+  const [quantity, setQuantity] = useState(1);
   const [cartMessage, setCartMessage] = useState("");
   const [isBuyNowPending, setIsBuyNowPending] = useState(false);
   const [waistSizeError, setWaistSizeError] = useState("");
@@ -224,18 +226,19 @@ export default function ProductHero({
     setIsBuyNowPending(true);
     const item = createGa4Item(
       product,
-      1,
+      quantity,
       selectedWaistSize === null ? undefined : `Waist ${selectedWaistSize}`
     );
     trackGa4Event("buy_now_click", {
       ecommerce: {
         currency: GA4_CURRENCY,
-        value: item.price,
+        value: item.price * quantity,
         items: [item],
       },
     });
 
     const params = new URLSearchParams({ buyNow: product.slug });
+    params.set("quantity", String(quantity));
     if (requiresWaistSize) {
       params.set("waistSize", String(selectedWaistSize));
     }
@@ -573,6 +576,9 @@ export default function ProductHero({
                       }`}
                       onClick={() => {
                         setSelectedWaistSize(variant.waistSize);
+                        setQuantity((currentQuantity) =>
+                          Math.min(currentQuantity, variant.stock)
+                        );
                         setWaistSizeError("");
                         setCartMessage("");
                         const item = createGa4Item(
@@ -609,6 +615,35 @@ export default function ProductHero({
           )}
 
           <div className={styles.productActions}>
+            {!product.launchingSoon && (
+              <div className={styles.quantitySelector}>
+                <span className={styles.variantLabel}>Quantity</span>
+                <QuantitySelector
+                  quantity={quantity}
+                  max={selectedVariant?.stock}
+                  disabled={
+                    selectedVariant
+                      ? selectedVariant.stock < 1
+                      : !requiresWaistSize || selectedWaistSize !== null
+                  }
+                  onIncrease={() => {
+                    if (requiresWaistSize && selectedWaistSize === null) {
+                      validatePurchaseSelection();
+                      return;
+                    }
+                    if (!selectedVariant) return;
+                    setQuantity((currentQuantity) =>
+                      Math.min(currentQuantity + 1, selectedVariant.stock)
+                    );
+                  }}
+                  onDecrease={() => {
+                    setQuantity((currentQuantity) =>
+                      Math.max(currentQuantity - 1, 1)
+                    );
+                  }}
+                />
+              </div>
+            )}
             {product.launchingSoon ? (
               <a
                 href={interestLink}
