@@ -95,6 +95,7 @@ export default function ProductHero({
   const [featuredVideoPlaying, setFeaturedVideoPlaying] = useState(false);
   const [selectedWaistSize, setSelectedWaistSize] = useState<number | null>(null);
   const [cartMessage, setCartMessage] = useState("");
+  const [isBuyNowPending, setIsBuyNowPending] = useState(false);
   const [waistSizeError, setWaistSizeError] = useState("");
   const waistSizeRef = useRef<HTMLFieldSetElement>(null);
   const lastViewedProductId = useRef<string | null>(null);
@@ -109,6 +110,7 @@ export default function ProductHero({
     && (!selectedVariant || selectedVariant.stock < 1);
   const isBuyNowDisabled =
     isAdding
+    || isBuyNowPending
     || (requiresWaistSize
       ? Boolean(selectedVariant && selectedVariant.stock < 1)
       : isNonBeltOutOfStock);
@@ -216,8 +218,10 @@ export default function ProductHero({
   }
 
   function handleBuyNow() {
+    if (isBuyNowPending) return;
     if (!validatePurchaseSelection()) return;
 
+    setIsBuyNowPending(true);
     const item = createGa4Item(
       product,
       1,
@@ -628,11 +632,14 @@ export default function ProductHero({
                 type="button"
                 className={`${styles.button} ${styles.buyNowButton}`}
                 disabled={isBuyNowDisabled}
+                aria-busy={isBuyNowPending}
                 onClick={handleBuyNow}
               >
-                <Zap />
+                {isBuyNowPending
+                  ? <span className={styles.buyNowSpinner} aria-hidden="true" />
+                  : <Zap />}
                 <span className={styles.buyNowButtonText}>
-                  <span>Buy Now</span>
+                  <span>{isBuyNowPending ? "Loading..." : "Buy Now"}</span>
                   <span className={styles.buyNowButtonNote}>
                     No payment required. Cash on delivery
                   </span>
@@ -703,10 +710,18 @@ export default function ProductHero({
             type="button"
             className={styles.mobileStickyBuyNowButton}
             disabled={isBuyNowDisabled}
+            aria-busy={isBuyNowPending}
             onClick={handleBuyNow}
           >
             <span className={styles.buyNowButtonText}>
-              <span>Buy Now {formatPKR(product.price)}</span>
+              <span className={styles.buyNowButtonLabel}>
+                {isBuyNowPending && (
+                  <span className={styles.buyNowSpinner} aria-hidden="true" />
+                )}
+                <span>
+                  {isBuyNowPending ? "Loading..." : `Buy Now ${formatPKR(product.price)}`}
+                </span>
+              </span>
               <span className={styles.buyNowButtonNote}>
                 No payment required. Cash on delivery
               </span>

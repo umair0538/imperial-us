@@ -1,14 +1,12 @@
 "use client";
 
 import { UseFormRegister, FieldErrors } from "react-hook-form";
-import { ShippingAddress } from "../types/checkout";
 import Input from "@/components/ui/Input";
-import Select from "@/components/ui/Select";
-import { pakistanAdministrativeRegions } from "../validation/shipping-address.schema";
+import type { ShippingAddressFormValues } from "../validation/shipping-address.schema";
 
 interface Props {
-  register: UseFormRegister<ShippingAddress>;
-  errors: FieldErrors<ShippingAddress>;
+  register: UseFormRegister<ShippingAddressFormValues>;
+  errors: FieldErrors<ShippingAddressFormValues>;
 }
 
 export default function ShippingAddressForm({
@@ -24,19 +22,12 @@ export default function ShippingAddressForm({
 
       {/* Name */}
       <div className="grid gap-4 md:grid-cols-2">
-
         <Input
-          label="First Name"
-          error={errors.firstName?.message}
-          {...register("firstName")}
+          label="Full name"
+          autoComplete="name"
+          error={errors.fullName?.message}
+          {...register("fullName")}
         />
-
-        <Input
-          label="Last Name"
-          error={errors.lastName?.message}
-          {...register("lastName")}
-        />
-
       </div>
 
       {/* Contact */}
@@ -62,35 +53,30 @@ export default function ShippingAddressForm({
 
       {/* Address */}
 
-      <Input
-        label="Address"
-        error={errors.address1?.message}
-        {...register("address1")}
-      />
-
       <div className="grid gap-4 md:grid-cols-2">
-
+        <Input
+          label="House/Flat number"
+          error={errors.address1?.message}
+          {...register("address1")}
+        />
+        <Input
+          label="Sector/Block"
+          error={errors.sectorBlock?.message}
+          {...register("sectorBlock")}
+        />
+        <Input
+          label="Society"
+          error={errors.society?.message}
+          {...register("society")}
+        />
         <Input
           label="City"
           error={errors.city?.message}
           {...register("city")}
         />
-
-        <Select
-          label="Province"
-          error={errors.state?.message}
-          options={[
-            { label: "Select a province", value: "" },
-            ...pakistanAdministrativeRegions.map((region) => ({
-              label: region,
-              value: region,
-            })),
-          ]}
-          {...register("state")}
-        />
-
       </div>
 
+      <input type="hidden" {...register("state")} />
     </section>
   );
 }

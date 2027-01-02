@@ -551,6 +551,35 @@
   text-transform: none;
 }
 
+.buyNowButtonLabel {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.buyNowSpinner {
+  width: 1em;
+  height: 1em;
+  flex: 0 0 auto;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: buyNowSpin .8s linear infinite;
+}
+
+@keyframes buyNowSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .buyNowSpinner {
+    animation: none;
+  }
+}
+
 .buyNowButton:disabled {
   cursor: not-allowed;
   opacity: .55;

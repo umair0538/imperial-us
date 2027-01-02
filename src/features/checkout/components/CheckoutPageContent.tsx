@@ -9,8 +9,9 @@ import { useForm } from "react-hook-form";
 import { placeOrder } from "../actions/place-order";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
-  shippingAddressSchema,
-  ShippingAddress,
+  checkoutShippingAddressSchema,
+  type ShippingAddress,
+  type ShippingAddressFormValues,
 } from "../validation/shipping-address.schema";
 import { Address } from "@/features/address/types/address";
 import { useState } from "react";
@@ -58,15 +59,18 @@ export default function CheckoutPageContent({
     register,
     handleSubmit,
     formState: { errors, isSubmitting },
-  } = useForm<ShippingAddress>({
-    resolver: zodResolver(shippingAddressSchema),
+  } = useForm<ShippingAddressFormValues, unknown, ShippingAddress>({
+    resolver: zodResolver(checkoutShippingAddressSchema),
     defaultValues: {
-      firstName: (defaultAddress && defaultAddress.first_name) ?? "",
-      lastName: (defaultAddress && defaultAddress.last_name) ?? "",
+      fullName: [
+        defaultAddress?.first_name,
+        defaultAddress?.last_name,
+      ].filter(Boolean).join(" "),
       email: "",
       phone: (defaultAddress && defaultAddress.phone) ?? "",
       address1: (defaultAddress && defaultAddress.address_line1) ?? "",
-      address2: (defaultAddress && defaultAddress.address_line2) ?? "",
+      sectorBlock: (defaultAddress && defaultAddress.address_line2) ?? "",
+      society: "",
       city: (defaultAddress && defaultAddress.city) ?? "",
       state: (defaultAddress && defaultAddress.state) ?? "",
       postalCode: (defaultAddress && defaultAddress.postal_code) ?? "",
